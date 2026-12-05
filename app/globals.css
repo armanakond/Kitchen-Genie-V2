@@ -132,3 +132,53 @@
     transition: none;
   }
 }
+
+.sky {
+  background:
+    radial-gradient(60% 50% at 80% 10%, color-mix(in srgb, var(--gold) 28%, transparent), transparent 70%),
+    linear-gradient(to bottom, var(--bg), color-mix(in srgb, var(--sea) 18%, var(--bg)));
+}
+
+.sea-band {
+  background: linear-gradient(to bottom,
+      color-mix(in srgb, var(--sea) 14%, var(--bg)),
+      color-mix(in srgb, var(--sea) 30%, var(--bg)));
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bob {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wave-drift {
+    animation: drift 18s linear infinite;
+  }
+
+  .spin-slow {
+    animation: spin-slow 120s linear infinite;
+  }
+
+  .bob {
+    animation: bob 6s ease-in-out infinite;
+  }
+}

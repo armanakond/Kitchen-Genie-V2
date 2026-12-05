@@ -1,6 +1,8 @@
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import Reveal from "@/components/Reveal";
+import TryIt from "@/components/TryIt";
+import { Compass, Island, Waves } from "@/components/Decor";
 
 const steps = [
   {
@@ -24,6 +26,12 @@ const skills = [
   { name: "Dry-pan searing", text: "Judge pan heat by sight and sound.", ready: true },
   { name: "Boiling and simmering", text: "Know the difference and when it matters.", ready: false },
   { name: "Knife basics", text: "Safe, steady cuts that make prep quick.", ready: false },
+];
+
+const perks = [
+  { title: "Costs upfront", text: "See what a portion costs before you go shopping." },
+  { title: "A short kit list", text: "Every recipe lists exactly the equipment you need." },
+  { title: "Swaps that make sense", text: "Missing something? See what does the same job." },
 ];
 
 const button = "flex min-h-12 items-center justify-center rounded-md px-6 font-bold";
@@ -52,8 +60,8 @@ export default function Landing() {
       </header>
 
       <main>
-        <section className={screen}>
-          <div className="mx-auto grid w-full max-w-5xl items-center gap-10 px-4 py-10 md:grid-cols-2">
+        <section className={`${screen} sky relative overflow-hidden`}>
+          <div className="mx-auto grid w-full max-w-5xl items-center gap-12 px-4 pb-28 pt-10 md:grid-cols-2">
             <Reveal>
               <h1 className="font-display text-5xl leading-tight md:text-6xl">
                 Learn to cook, one skill at a time.
@@ -66,7 +74,7 @@ export default function Landing() {
                 <Link href="/signup" className={`${button} bg-pri text-onpri shadow-[0_3px_0_var(--ink)]`}>
                   Sign up
                 </Link>
-                <Link href="/cook/black-bean-quesadilla" className={`${button} border-2 border-line`}>
+                <Link href="/cook/black-bean-quesadilla" className={`${button} border-2 border-line bg-card`}>
                   Try a recipe as a guest
                 </Link>
               </div>
@@ -80,63 +88,110 @@ export default function Landing() {
             </Reveal>
 
             <Reveal delay={200}>
-              <div className="poster p-6 text-center">
-                <p className="font-display text-5xl text-pri">WANTED</p>
-                <p className="text-sm font-bold uppercase tracking-widest text-mute">
-                  for tonight’s dinner
-                </p>
-                <div className="mx-auto mt-4 flex aspect-[4/3] w-full max-w-xs items-center justify-center rounded border-2 border-line bg-bg text-mute">
-                  Dish photo
+              <div className="relative mx-auto w-full max-w-sm">
+                <Compass className="spin-slow absolute -right-20 -top-20 h-72 w-72 text-line" />
+                <div aria-hidden="true" className="poster absolute inset-0 rotate-6 opacity-60" />
+                <div aria-hidden="true" className="poster absolute inset-0 -rotate-3 opacity-80" />
+                <div className="poster bob relative p-6 text-center">
+                  <p className="font-display text-5xl text-pri">WANTED</p>
+                  <p className="text-sm font-bold uppercase tracking-widest text-mute">
+                    for tonight’s dinner
+                  </p>
+                  <div className="mx-auto mt-4 flex aspect-[4/3] w-full items-center justify-center rounded border-2 border-line bg-bg text-mute">
+                    Dish photo
+                  </div>
+                  <h2 className="mt-4 font-display text-3xl">Crispy black bean quesadilla</h2>
+                  <p className="mt-1 text-mute">Skill to master: dry-pan searing</p>
                 </div>
-                <h2 className="mt-4 font-display text-3xl">Crispy black bean quesadilla</h2>
-                <p className="mt-1 text-mute">Skill to master: dry-pan searing</p>
               </div>
             </Reveal>
           </div>
+          <Waves className="absolute inset-x-0 bottom-0" />
         </section>
 
         <section id="how" className={`${screen} border-t border-line bg-card`}>
-          <div className="mx-auto w-full max-w-5xl px-4 py-10">
-            <Reveal>
-              <h2 className="font-display text-4xl text-sea md:text-5xl">How it works</h2>
+          <div className="mx-auto grid w-full max-w-5xl items-center gap-12 px-4 py-12 lg:grid-cols-2">
+            <div>
+              <Reveal>
+                <h2 className="font-display text-4xl text-sea md:text-5xl">How it works</h2>
+              </Reveal>
+              <ol className="mt-8 space-y-6">
+                {steps.map((s, k) => (
+                  <li key={s.n}>
+                    <Reveal delay={k * 150} className="flex gap-4">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pri font-display text-xl text-onpri"
+                      >
+                        {s.n}
+                      </span>
+                      <div>
+                        <h3 className="font-display text-2xl">{s.title}</h3>
+                        <p className="mt-1 text-mute">{s.text}</p>
+                      </div>
+                    </Reveal>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <Reveal delay={200}>
+              <TryIt />
             </Reveal>
-            <ol className="mt-10 grid gap-8 md:grid-cols-3">
-              {steps.map((s, k) => (
-                <li key={s.n}>
-                  <Reveal delay={k * 150}>
-                    <span
-                      aria-hidden="true"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-pri font-display text-xl text-onpri"
-                    >
-                      {s.n}
-                    </span>
-                    <h3 className="mt-3 font-display text-2xl">{s.title}</h3>
-                    <p className="mt-1 text-mute">{s.text}</p>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
           </div>
         </section>
 
         <section id="skills" className={screen}>
-          <div className="mx-auto w-full max-w-5xl px-4 py-10">
+          <div className="mx-auto w-full max-w-5xl px-4 py-12">
             <Reveal>
               <h2 className="font-display text-4xl text-sea md:text-5xl">Islands on your map</h2>
               <p className="mt-2 text-mute">
                 Master a skill by cooking it three times, the last one on your own.
               </p>
             </Reveal>
+            <div className="relative mt-12">
+              <div
+                aria-hidden="true"
+                className="absolute left-0 right-0 top-8 hidden border-t-4 border-dotted border-line md:block"
+              />
+              <ul className="relative grid gap-8 md:grid-cols-3">
+                {skills.map((s, k) => (
+                  <li key={s.name}>
+                    <Reveal delay={k * 150}>
+                      <div className="flex justify-center md:justify-start">
+                        <Island className="h-16 w-20 bg-bg" />
+                      </div>
+                      <div className="poster mt-3 p-5">
+                        <p className="font-display text-2xl">{s.name}</p>
+                        <p className="mt-1 text-mute">{s.text}</p>
+                        <p className="mt-3 text-sm font-bold text-pri">
+                          {s.ready ? "Available now" : "Coming soon"}
+                        </p>
+                      </div>
+                    </Reveal>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="students" className={`${screen} sea-band border-t border-line`}>
+          <div className="mx-auto w-full max-w-5xl px-4 py-12">
+            <Reveal>
+              <h2 className="text-center font-display text-4xl text-sea md:text-5xl">
+                Made for student kitchens
+              </h2>
+              <p className="mx-auto mt-3 max-w-2xl text-center text-lg text-mute">
+                Small budgets, small kitchens and shared hobs. Kitchen Genie is built around them.
+              </p>
+            </Reveal>
             <ul className="mt-10 grid gap-4 md:grid-cols-3">
-              {skills.map((s, k) => (
-                <li key={s.name}>
+              {perks.map((p, k) => (
+                <li key={p.title}>
                   <Reveal delay={k * 150}>
                     <div className="poster p-5">
-                      <p className="font-display text-2xl">{s.name}</p>
-                      <p className="mt-1 text-mute">{s.text}</p>
-                      <p className="mt-3 text-sm font-bold text-pri">
-                        {s.ready ? "Available now" : "Coming soon"}
-                      </p>
+                      <h3 className="font-display text-2xl">{p.title}</h3>
+                      <p className="mt-1 text-mute">{p.text}</p>
                     </div>
                   </Reveal>
                 </li>
@@ -145,33 +200,31 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="students" className={`${screen} border-t border-line bg-card`}>
-          <div className="mx-auto w-full max-w-3xl px-4 py-10 text-center">
+        <section className={`${screen} sky relative overflow-hidden`}>
+          <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-10 text-center">
             <Reveal>
-              <h2 className="font-display text-4xl text-sea md:text-5xl">Made for student kitchens</h2>
-              <p className="mt-4 text-lg text-mute">
-                Every recipe shows what a portion costs, keeps the kit list short, and tells you what
-                to swap when something’s missing from the cupboard.
-              </p>
+              <div className="poster p-8">
+                <p className="font-display text-5xl text-pri">WANTED</p>
+                <h2 className="mt-1 font-display text-4xl md:text-5xl">Ready to set sail?</h2>
+                <p className="mt-3 text-mute">
+                  Create an account to save your progress and your cook journal.
+                </p>
+                <Link
+                  href="/signup"
+                  className={`${button} mx-auto mt-6 max-w-xs bg-pri text-onpri shadow-[0_3px_0_var(--ink)]`}
+                >
+                  Sign up
+                </Link>
+                <Link
+                  href="/cook/black-bean-quesadilla"
+                  className="mt-3 inline-flex min-h-11 items-center font-semibold text-pri underline"
+                >
+                  or try a recipe as a guest
+                </Link>
+              </div>
             </Reveal>
           </div>
-        </section>
-
-        <section className={screen}>
-          <div className="mx-auto w-full max-w-3xl px-4 py-10 text-center">
-            <Reveal>
-              <h2 className="font-display text-5xl md:text-6xl">Ready to set sail?</h2>
-              <p className="mt-3 text-mute">
-                Create an account to save your progress and your cook journal.
-              </p>
-              <Link
-                href="/signup"
-                className={`${button} mx-auto mt-6 max-w-xs bg-pri text-onpri shadow-[0_3px_0_var(--ink)]`}
-              >
-                Sign up
-              </Link>
-            </Reveal>
-          </div>
+          <Waves className="absolute inset-x-0 bottom-0" />
         </section>
       </main>
 
