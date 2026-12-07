@@ -17,10 +17,17 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="min-h-11 rounded-full border-2 border-line px-4 text-sm font-semibold text-ink hover:border-pri"
+      aria-label="Toggle light and dark mode"
+      className="min-h-11 rounded-full border-2 border-line px-3 text-sm font-semibold text-ink transition hover:-translate-y-0.5 hover:border-pri sm:px-4"
     >
-      <span className="to-dark">Dark mode</span>
-      <span className="to-light">Light mode</span>
+      <span className="to-dark">
+        <span aria-hidden="true" className="sm:hidden">🌙</span>
+        <span className="hidden sm:inline">Dark mode</span>
+      </span>
+      <span className="to-light">
+        <span aria-hidden="true" className="sm:hidden">☀️</span>
+        <span className="hidden sm:inline">Light mode</span>
+      </span>
     </button>
   );
 }

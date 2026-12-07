@@ -182,3 +182,151 @@
     animation: bob 6s ease-in-out infinite;
   }
 }
+
+html.snap {
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: 4rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pri);
+  outline-offset: 3px;
+}
+
+.deck-glow {
+  background: radial-gradient(closest-side,
+      color-mix(in srgb, var(--gold) 55%, transparent),
+      transparent);
+}
+
+.deck-card {
+  background:
+    radial-gradient(ellipse at 15% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 55%),
+    var(--card);
+  border: 3px double var(--gold);
+  border-radius: 6px;
+  box-shadow:
+    0 2px 0 var(--gold),
+    0 10px 14px -8px rgb(0 0 0 / 0.4),
+    0 28px 44px -18px rgb(0 0 0 / 0.55);
+}
+
+.card-pos {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
+}
+
+.lift {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 3px 0 var(--line), 0 18px 30px -14px rgb(0 0 0 / 0.45);
+}
+
+.glint {
+  background: repeating-linear-gradient(100deg,
+      transparent 0 46px,
+      rgb(255 255 255 / 0.14) 46px 50px,
+      transparent 50px 120px);
+  mix-blend-mode: soft-light;
+}
+
+.compass-ring,
+.compass-needle {
+  transform-origin: 100px 100px;
+}
+
+@keyframes fidget {
+  0% {
+    transform: rotate(-18deg);
+  }
+
+  18% {
+    transform: rotate(32deg);
+  }
+
+  36% {
+    transform: rotate(-8deg);
+  }
+
+  54% {
+    transform: rotate(22deg);
+  }
+
+  72% {
+    transform: rotate(-4deg);
+  }
+
+  100% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes sway {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes shimmer {
+
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wave-layer {
+    animation: drift var(--dur, 20s) linear infinite;
+  }
+
+  .wave-layer.rev {
+    animation-direction: reverse;
+  }
+
+  .wave-bob {
+    animation: sway var(--bob, 6s) ease-in-out infinite;
+  }
+
+  .glint {
+    animation: shimmer 5s ease-in-out infinite;
+  }
+
+  .compass-ring {
+    animation: spin-slow 80s linear infinite;
+  }
+
+  .compass-needle {
+    animation: fidget 9s ease-in-out infinite;
+  }
+}
+
+.deck-card {
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.deck-front:hover .deck-card {
+  transform: translateY(-6px) rotate(-0.6deg);
+  box-shadow:
+    0 2px 0 var(--gold),
+    0 14px 18px -8px rgb(0 0 0 / 0.45),
+    0 36px 56px -18px rgb(0 0 0 / 0.6);
+}
