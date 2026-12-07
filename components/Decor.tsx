@@ -20,7 +20,7 @@ export function PanIcon({ className = "" }: { className?: string }) {
 }
 
 export function Compass({ className = "" }: { className?: string }) {
-  const ticks = Array.from({ length: 36 }, (_, i) => i * 10);
+  const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
   return (
     <svg
       aria-hidden="true"
@@ -28,24 +28,58 @@ export function Compass({ className = "" }: { className?: string }) {
       className={className}
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.5"
+      strokeWidth="2"
+      shapeRendering="geometricPrecision"
     >
       <g className="compass-ring">
-        <circle cx="100" cy="100" r="94" strokeWidth="4" />
-        <circle cx="100" cy="100" r="80" strokeDasharray="3 7" />
-        {ticks.map((a) => (
-          <line
-            key={a}
-            x1="100"
-            y1="8"
-            x2="100"
-            y2={a % 90 === 0 ? 24 : 16}
-            strokeWidth={a % 90 === 0 ? 4 : 2}
+        <circle cx="100" cy="100" r="95" strokeWidth="3.5" />
+        <circle cx="100" cy="100" r="88" strokeWidth="1" opacity="0.7" />
+        <g stroke="var(--gold)">
+          {ticks.map((a) => (
+            <line
+              key={a}
+              x1="100"
+              y1="12"
+              x2="100"
+              y2={a % 90 === 0 ? 28 : a % 30 === 0 ? 22 : a % 10 === 0 ? 19 : 16}
+              strokeWidth={a % 90 === 0 ? 3 : a % 30 === 0 ? 2 : 1}
+              transform={`rotate(${a} 100 100)`}
+            />
+          ))}
+        </g>
+        {(
+          [
+            ["N", 0],
+            ["E", 90],
+            ["S", 180],
+            ["W", 270],
+          ] as const
+        ).map(([t, a]) => (
+          <text
+            key={t}
+            x="100"
+            y="46"
+            textAnchor="middle"
+            fontSize="13"
+            fontWeight="700"
+            fill="var(--gold)"
+            stroke="none"
             transform={`rotate(${a} 100 100)`}
-          />
+            style={{ fontFamily: "var(--font-pirata), serif" }}
+          >
+            {t}
+          </text>
         ))}
+        <circle cx="100" cy="100" r="72" strokeDasharray="2 6" opacity="0.8" />
       </g>
-      <circle cx="100" cy="100" r="56" strokeWidth="1.5" opacity="0.6" />
+      <circle cx="100" cy="100" r="54" strokeWidth="1.2" opacity="0.6" />
+      <path
+        d="M100 40 L106 94 L160 100 L106 106 L100 160 L94 106 L40 100 L94 94 Z"
+        fill="var(--gold)"
+        fillOpacity="0.18"
+        stroke="var(--gold)"
+        strokeWidth="1.2"
+      />
       <g className="compass-needle" stroke="none">
         <path d="M100 28 L114 100 L86 100 Z" fill="var(--pri)" />
         <path d="M100 172 L114 100 L86 100 Z" fill="currentColor" opacity="0.7" />

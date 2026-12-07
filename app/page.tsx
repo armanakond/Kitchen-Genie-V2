@@ -7,6 +7,7 @@ import SnapRoot from "@/components/SnapRoot";
 import SectionDots from "@/components/SectionDots";
 import FaqList from "@/components/FaqList";
 import { Compass, Island, Ocean, PanIcon } from "@/components/Decor";
+import { HeroScene, HeroOcean, HeroFrame } from "@/components/HeroScene";
 
 const sections = [
   { id: "top", label: "Welcome" },
@@ -119,10 +120,12 @@ export default function Landing() {
       </header>
 
       <main>
-        <section id="top" className={`${screen} sky relative overflow-hidden`}>
-          <div
-            className={`mx-auto grid w-full max-w-6xl items-center gap-12 pb-36 pt-6 lg:grid-cols-[1.05fr_0.95fr] ${pad}`}
-          >
+        <section id="top" className={`${screen} hero-world sky relative overflow-hidden`}>
+          <HeroScene />
+          <HeroOcean />
+          <HeroFrame />
+
+          <div className="relative z-20 mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-40 pt-6 md:px-16 lg:grid-cols-[1.05fr_0.95fr]">
             <Reveal>
               <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-gold/15 px-4 py-1.5 text-sm font-semibold">
                 <span aria-hidden="true">🍳</span>
@@ -175,7 +178,7 @@ export default function Landing() {
                   aria-hidden="true"
                   className="deck-glow absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 blur-2xl"
                 />
-                <Compass className="absolute -right-12 -top-16 h-[24rem] w-[24rem] text-sea opacity-80" />
+                <Compass className="absolute -right-12 -top-16 h-[24rem] w-[24rem] text-sea opacity-90" />
                 <HeroDeck />
               </div>
             </Reveal>
@@ -183,12 +186,11 @@ export default function Landing() {
 
           <a
             href="#how"
-            className="absolute bottom-32 left-1/2 hidden -translate-x-1/2 items-center gap-2 text-sm font-semibold text-ink/70 transition hover:text-pri sm:flex"
+            className="absolute bottom-28 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#0b1623]/70 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:border-pri/70 hover:bg-[#0b1623]/85 sm:flex"
           >
             Scroll to see how it works
             <span aria-hidden="true" className="motion-safe:animate-bounce">↓</span>
           </a>
-          <Ocean id="hero" className="absolute inset-x-0 bottom-0" />
         </section>
 
         <section id="how" className={`${screen} border-t border-line bg-card`}>

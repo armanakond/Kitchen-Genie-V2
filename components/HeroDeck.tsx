@@ -59,23 +59,65 @@ function Dish({ kind, className = "" }: { kind: DishKind; className?: string }) 
     <svg aria-hidden="true" viewBox="0 0 200 140" className={className}>
       {kind === "quesadilla" && (
         <>
-          <ellipse cx="100" cy="92" rx="88" ry="38" fill="var(--card)" stroke="var(--line)" strokeWidth="3" />
-          <path d="M30 92 A70 56 0 0 1 170 92 Z" fill="#d9a21b" />
-          <path d="M30 92 A70 56 0 0 1 170 92 Z" fill="none" stroke="#9a6412" strokeWidth="3" />
+          <defs>
+            <linearGradient id="qd-gold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#f6c445" />
+              <stop offset="1" stopColor="#c8791a" />
+            </linearGradient>
+            <linearGradient id="qd-cheese" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffe27a" />
+              <stop offset="1" stopColor="#f5b514" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="100" cy="126" rx="78" ry="7" fill="#000" opacity="0.18" />
+          <ellipse cx="100" cy="96" rx="90" ry="38" fill="var(--card)" stroke="#2a1608" strokeWidth="3" />
+          <ellipse cx="100" cy="96" rx="70" ry="28" fill="none" stroke="var(--line)" strokeWidth="2" />
           <path
-            d="M62 86 L78 60 M88 86 L104 54 M114 86 L128 56 M140 86 L150 68"
-            stroke="#7a420f"
-            strokeWidth="5"
-            strokeLinecap="round"
-            opacity="0.5"
+            d="M28 96 A72 58 0 0 1 172 96 Z"
+            fill="url(#qd-gold)"
+            stroke="#2a1608"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
           />
           <path
-            d="M40 92 Q60 104 80 95 Q100 108 120 96 Q142 106 160 93"
-            stroke="#f7d44a"
+            d="M60 90 L76 62 M86 90 L102 56 M112 90 L128 58 M138 90 L150 72"
+            stroke="#7a3f0c"
             strokeWidth="6"
-            fill="none"
             strokeLinecap="round"
+            opacity="0.55"
           />
+          <path
+            d="M44 84 A58 46 0 0 1 98 48"
+            fill="none"
+            stroke="#fff4c2"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+          <path
+            d="M28 96 H172 L172 100 Q166 100 164 108 Q162 118 156 108 Q154 102 146 100 Q138 100 136 112 Q133 124 128 112 Q126 102 116 100 H92 Q84 100 82 110 Q80 120 74 110 Q72 102 64 100 Q54 100 52 108 Q50 116 44 106 Q42 100 28 100 Z"
+            fill="url(#qd-cheese)"
+            stroke="#2a1608"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          {[
+            [78, 0],
+            [100, 0.9],
+            [122, 1.8],
+          ].map(([x, delay]) => (
+            <path
+              key={x}
+              className="animate-steam"
+              style={{ animationDelay: `${delay}s` }}
+              d={`M${x} 40 q-6 -7 0 -14 q6 -7 0 -14`}
+              stroke="#ffffff"
+              strokeWidth="3"
+              strokeLinecap="round"
+              fill="none"
+              opacity="0.55"
+            />
+          ))}
         </>
       )}
       {kind === "pasta" && (
@@ -141,7 +183,7 @@ export default function HeroDeck() {
 
   return (
     <div className="relative">
-      <div className="relative mx-auto h-[32rem] w-full max-w-sm">
+      <div className="deck-float relative mx-auto h-[32rem] w-full max-w-sm">
         {stack.map((c, i) => {
           const flying = leaving && i === 0;
           const slot = leaving && i > 0 ? i - 1 : i;

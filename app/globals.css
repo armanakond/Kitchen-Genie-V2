@@ -330,3 +330,175 @@ html.snap {
     0 14px 18px -8px rgb(0 0 0 / 0.45),
     0 36px 56px -18px rgb(0 0 0 / 0.6);
 }
+
+.hero-world {
+  --chart: color-mix(in srgb, var(--gold) 70%, var(--ink));
+}
+
+.chart-line {
+  border-color: color-mix(in srgb, var(--chart) 38%, transparent);
+}
+
+.chart-flourish {
+  color: color-mix(in srgb, var(--chart) 75%, transparent);
+}
+
+.chart-ruler-y {
+  background:
+    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--chart) 50%, transparent) 0 1px, transparent 1px 12px) left / 6px 100% no-repeat,
+    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--chart) 70%, transparent) 0 1.5px, transparent 1.5px 60px) left / 12px 100% no-repeat;
+}
+
+.chart-ruler-x {
+  background:
+    repeating-linear-gradient(to right, color-mix(in srgb, var(--chart) 50%, transparent) 0 1px, transparent 1px 12px) bottom / 100% 6px no-repeat,
+    repeating-linear-gradient(to right, color-mix(in srgb, var(--chart) 70%, transparent) 0 1.5px, transparent 1.5px 60px) bottom / 100% 12px no-repeat;
+}
+
+.ember {
+  position: absolute;
+  bottom: 0;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffe3a0 0%, #ff9a3c 55%, transparent 72%);
+  box-shadow: 0 0 10px 3px rgb(255 170 60 / 0.55);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.animate-ship {
+  transform-origin: 50% 90%;
+  will-change: transform;
+}
+
+.animate-steam {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@keyframes wave-x {
+  to {
+    transform: translate3d(calc(var(--tile) * -1), 0, 0);
+  }
+}
+
+@keyframes wave-rise {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes ship-bob {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(2deg);
+  }
+}
+
+@keyframes lantern {
+
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ember-rise {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate3d(var(--x, 0px), -260px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes steam {
+  0% {
+    transform: translate3d(0, 6px, 0);
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 0.75;
+  }
+
+  100% {
+    transform: translate3d(3px, -14px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes deck-float {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-wave-slow {
+    animation: wave-x 18s linear infinite reverse;
+  }
+
+  .animate-wave-medium {
+    animation: wave-x 12s linear infinite;
+  }
+
+  .animate-wave-rise {
+    animation: wave-rise 6s ease-in-out infinite;
+  }
+
+  .animate-ship {
+    animation: ship-bob 6s ease-in-out infinite;
+  }
+
+  .animate-lantern {
+    animation: lantern 3s ease-in-out infinite;
+  }
+
+  .animate-float {
+    animation: ember-rise var(--t, 10s) ease-in-out var(--d, 0s) infinite;
+  }
+
+  .animate-steam {
+    animation: steam 3.2s ease-out infinite;
+  }
+
+  .deck-float {
+    animation: deck-float 4s ease-in-out infinite;
+  }
+
+  .deck-float:hover {
+    animation-play-state: paused;
+  }
+
+  .compass-ring {
+    animation: spin-slow 60s linear infinite;
+  }
+}
