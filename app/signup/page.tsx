@@ -1,21 +1,14 @@
 import Link from "next/link";
+import AuthForm from "@/components/AuthForm";
+import { signup } from "@/app/actions/auth";
 
 export default function SignupPage() {
   return (
-    <main className="mx-auto max-w-md px-4 py-16 text-center">
-      <h1 className="font-display text-4xl">Sign up</h1>
-      <p className="mt-2 text-mute">
-        Accounts are coming soon. For now you can try a recipe as a guest.
-      </p>
-      <Link
-        href="/cook/black-bean-quesadilla"
-        className="mt-6 flex min-h-12 items-center justify-center rounded-md bg-pri px-6 font-bold text-onpri shadow-[0_3px_0_var(--ink)]"
-      >
-        Try a recipe as a guest
+    <main className="mx-auto flex min-h-svh max-w-md flex-col justify-center px-4 py-10">
+      <Link href="/" className="mb-6 inline-flex min-h-11 items-center font-display text-3xl text-pri">
+        Kitchen Genie
       </Link>
-      <Link href="/" className="mt-3 inline-flex min-h-11 items-center font-semibold text-pri">
-        ← Back
-      </Link>
+      <AuthForm mode="signup" action={signup} />
     </main>
   );
 }

@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
+import UserBadge from "@/components/UserBadge";
 
 const MASTERY = 3;
 
@@ -16,9 +18,9 @@ export default function Page() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <span className="font-display text-3xl text-pri">Kitchen Genie</span>
           <div className="flex items-center gap-2">
-            <span className="hidden rounded-full border-2 border-line px-3 py-1 text-sm font-semibold text-mute sm:inline-block">
-              Guest cook
-            </span>
+            <Suspense fallback={null}>
+              <UserBadge />
+            </Suspense>
             <ThemeToggle />
           </div>
         </div>
@@ -46,7 +48,7 @@ export default function Page() {
               <li className="rounded-full border border-line px-3 py-1">1 pan</li>
             </ul>
             <Link
-              href="/cook"
+              href="/cook/black-bean-quesadilla"
               className="mt-5 flex min-h-12 items-center justify-center rounded-md bg-pri px-5 font-bold text-onpri shadow-[0_3px_0_var(--ink)]"
             >
               Start cooking
