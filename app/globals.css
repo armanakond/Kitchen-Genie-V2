@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f1e2c0;
-  --card: #fbf1da;
-  --ink: #2b1d12;
-  --mute: #6b5238;
-  --line: #c9ad7c;
-  --pri: #b3261e;
-  --onpri: #fff8ec;
-  --sea: #1f5f8b;
-  --gold: #d9a21b;
-  --ok: #2f6b3a;
-  --okbg: #d6e8c4;
-  --okink: #16391d;
+  --bg: #fff8ee;
+  --card: #ffffff;
+  --ink: #2a211c;
+  --mute: #6b5d52;
+  --line: #d9c6a6;
+  --pri: #c73b1c;
+  --onpri: #ffffff;
+  --sea: #1b5e8c;
+  --gold: #f2a81d;
+  --ok: #2e7d4f;
+  --okbg: #dff2e3;
+  --okink: #14391f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -62,8 +62,19 @@
   --color-ok: var(--ok);
   --color-okbg: var(--okbg);
   --color-okink: var(--okink);
-  --font-display: var(--font-pirata);
+  --font-display: var(--font-fraunces);
+  --font-pirate: var(--font-pirata);
   --font-sans: var(--font-jakarta);
+}
+
+@layer base {
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
 }
 
 .poster {
@@ -127,6 +138,33 @@
 
 @media (prefers-reduced-motion: reduce) {
   .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.reveal[data-from="left"] {
+  transform: translateX(-48px);
+}
+
+.reveal[data-from="right"] {
+  transform: translateX(48px);
+}
+
+.reveal[data-from="zoom"] {
+  transform: scale(0.9);
+}
+
+.reveal[data-from][data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .reveal,
+  .reveal[data-from] {
     opacity: 1;
     transform: none;
     transition: none;
@@ -500,5 +538,81 @@ html.snap {
 
   .compass-ring {
     animation: spin-slow 60s linear infinite;
+  }
+}
+
+.float-item {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.sail-track {
+  container-type: inline-size;
+}
+
+@keyframes float-up {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.35;
+  }
+
+  88% {
+    opacity: 0.35;
+  }
+
+  100% {
+    transform: translate3d(var(--x, 20px), -110vh, 0) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sail {
+  from {
+    transform: translate3d(-3rem, 0, 0);
+  }
+
+  to {
+    transform: translate3d(100cqw, 0, 0);
+  }
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes island-bob {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .float-item {
+    animation: float-up var(--t, 26s) linear var(--d, 0s) infinite;
+  }
+
+  .animate-sail {
+    animation: sail 26s linear infinite;
+  }
+
+  .dash-flow {
+    animation: dash-flow 1.6s linear infinite;
+  }
+
+  .animate-island {
+    animation: island-bob 4.5s ease-in-out infinite;
   }
 }

@@ -23,7 +23,7 @@ const CARDS: CardData[] = [
     skill: "dry-pan searing",
     minutes: 12,
     ready: true,
-    href: "/cook/black-bean-quesadilla",
+    href: "/signup",
     dish: "quesadilla",
     steps: ["Heat test", "Listen for sizzle", "Golden flip"],
   },
@@ -266,7 +266,7 @@ export default function HeroDeck() {
           href={front.href}
           className="mx-auto mt-4 flex min-h-11 max-w-sm items-center justify-center rounded-md border-2 border-line bg-card/60 font-bold text-pri transition hover:-translate-y-0.5 hover:border-pri"
         >
-          Cook this recipe →
+          Sign up to cook this →
         </Link>
       ) : (
         <p className="mx-auto mt-4 flex min-h-11 max-w-sm items-center justify-center rounded-md border-2 border-dashed border-line text-sm text-mute">

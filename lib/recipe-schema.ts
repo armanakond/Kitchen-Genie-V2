@@ -28,11 +28,17 @@ const Step = z.object({
     .optional(),
 });
 
+const Reflect = z.object({
+  check: z.string().min(5),
+  tip: z.string().min(10),
+});
+
 export const RecipeData = z
   .object({
     equipment: z.array(z.string()).min(1),
     ingredients: z.array(Ingredient).min(1),
     steps: z.array(Step).min(2),
+    reflect: z.array(Reflect).min(1).optional(),
   })
   .superRefine((r, ctx) => {
     const known = new Set(r.ingredients.map((i) => i.id));

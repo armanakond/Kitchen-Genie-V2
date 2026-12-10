@@ -27,10 +27,11 @@ export default function FaqList({ faqs }: { faqs: Faq[] }) {
                   {f.q}
                   <span
                     aria-hidden="true"
-                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-pri text-xl leading-none text-pri transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "rotate-45" : ""
+                    className={`relative h-8 w-8 shrink-0 rounded-full border-2 border-pri transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "rotate-45" : ""
                       }`}
                   >
-                    +
+                    <span className="absolute left-1/2 top-1/2 h-0.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded bg-pri" />
+                    <span className="absolute left-1/2 top-1/2 h-3.5 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded bg-pri" />
                   </span>
                 </button>
               </h3>

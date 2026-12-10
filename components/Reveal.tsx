@@ -2,13 +2,17 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+type From = "up" | "left" | "right" | "zoom";
+
 export default function Reveal({
   children,
   delay = 0,
+  from = "up",
   className = "",
 }: {
   children: ReactNode;
   delay?: number;
+  from?: From;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -34,6 +38,7 @@ export default function Reveal({
     <div
       ref={ref}
       data-shown={shown}
+      data-from={from === "up" ? undefined : from}
       className={`reveal ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >

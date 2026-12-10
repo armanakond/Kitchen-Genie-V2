@@ -1,11 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import type { Recipe } from "@/lib/recipe-schema";
+import { saveAttempt } from "@/app/actions/attempts";
 
-type Stage = "prep" | "cook" | "done";
+type Stage = "prep" | "cook" | "reflect";
 type Hints = "guided" | "solo";
+
+const DEFAULT_REFLECT = [
+  {
+    check: "It turned out the way the recipe describes",
+    tip: "Re-read the cues for each step and compare them with what you saw.",
+  },
+];
 
 function pounds(pence: number) {
   return `£${(pence / 100).toFixed(2)}`;
@@ -53,14 +61,21 @@ function Timer({ seconds }: { seconds: number }) {
   );
 }
 
-export default function CookFlow({ recipe }: { recipe: Recipe }) {
+export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedIn: boolean }) {
   const { steps, ingredients, equipment } = recipe.data;
+  const reflect = recipe.data.reflect ?? DEFAULT_REFLECT;
+
   const [stage, setStage] = useState<Stage>("prep");
   const [have, setHave] = useState<Record<string, boolean>>({});
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [hints, setHints] = useState<Hints>("guided");
   const [peek, setPeek] = useState(false);
+  const [ticks, setTicks] = useState<Record<number, boolean>>({});
+  const [notes, setNotes] = useState("");
+  const [result, setResult] = useState<null | "saved" | "local">(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
 
   const total = ingredients.reduce((n, x) => n + x.costPence, 0);
   const allHave = ingredients.every((x) => have[x.id]);
@@ -71,9 +86,35 @@ export default function CookFlow({ recipe }: { recipe: Recipe }) {
     window.scrollTo(0, 0);
   }
 
+  function restart() {
+    setI(0);
+    setPeek(false);
+    setAnswers({});
+    setTicks({});
+    setNotes("");
+    setResult(null);
+    setError(null);
+    setStage("cook");
+    window.scrollTo(0, 0);
+  }
+
+  const submit = () => {
+    setError(null);
+    startTransition(async () => {
+      const res = await saveAttempt({
+        recipeId: recipe.id,
+        hints,
+        checks: reflect.map((r, k) => ({ check: r.check, passed: !!ticks[k], tip: r.tip })),
+        notes: notes.trim() || undefined,
+      });
+      if (res.ok) setResult("saved");
+      else setError(res.error);
+    });
+  };
+
   const back = (
-    <Link href="/" className="inline-flex min-h-11 items-center font-semibold text-pri">
-      ← Home
+    <Link href={signedIn ? "/dashboard" : "/"} className="inline-flex min-h-11 items-center font-semibold text-pri">
+      ← {signedIn ? "Dashboard" : "Home"}
     </Link>
   );
 
@@ -140,27 +181,154 @@ export default function CookFlow({ recipe }: { recipe: Recipe }) {
     );
   }
 
-  if (stage === "done") {
+  if (stage === "reflect") {
+    const missed = reflect.filter((_, k) => !ticks[k]);
+
+    if (result) {
+      return (
+        <main className="mx-auto max-w-2xl px-4 py-6">
+          {back}
+          <section className="poster mt-2 p-6">
+            <h1 className="font-display text-4xl text-pri">
+              {result === "saved" ? "Cook saved" : "Here’s what to change"}
+            </h1>
+            {missed.length === 0 ? (
+              <p className="mt-3 text-lg">A clean cook. Nothing to fix.</p>
+            ) : (
+              <ul className="mt-3 space-y-3">
+                {missed.map((m) => (
+                  <li key={m.check} className="rounded-md border-2 border-line p-3">
+                    <p className="font-semibold">{m.check}</p>
+                    <p className="mt-1">
+                      <span className="font-bold text-pri">Next time: </span>
+                      {m.tip}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {hints === "guided" && (
+              <p className="mt-4 text-mute">
+                You used Guided mode. Try it again in Solo mode to work towards mastering this skill.
+              </p>
+            )}
+            {result === "local" && (
+              <p className="mt-4">
+                This cook wasn’t saved.{" "}
+                <Link href="/signup" className="font-bold text-pri underline">
+                  Sign up
+                </Link>{" "}
+                to keep your journal and track your progress.
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={restart}
+                className="min-h-12 rounded-md bg-pri px-6 font-bold text-onpri shadow-[0_3px_0_var(--ink)]"
+              >
+                Cook it again
+              </button>
+              <Link
+                href={signedIn ? "/dashboard" : "/"}
+                className="flex min-h-12 items-center rounded-md border-2 border-line px-6 font-bold"
+              >
+                {signedIn ? "Back to dashboard" : "Back to home"}
+              </Link>
+            </div>
+          </section>
+        </main>
+      );
+    }
+
     return (
       <main className="mx-auto max-w-2xl px-4 py-6">
         {back}
-        <section className="poster mt-2 p-6 text-center">
-          <h1 className="font-display text-4xl text-pri">Well cooked!</h1>
+        <section className="poster mt-2 p-6">
+          <h1 className="font-display text-4xl">How did it turn out?</h1>
           <p className="mt-2 text-mute">
-            The reflection step, where you check your result and note what to change, is coming next.
+            Tick only what really happened. Honest answers are what help you improve.
           </p>
-          <Link
-            href="/"
-            className="mt-5 flex min-h-12 items-center justify-center rounded-md bg-pri px-5 font-bold text-onpri shadow-[0_3px_0_var(--ink)]"
-          >
-            Back to home
-          </Link>
+
+          <ul className="mt-4 space-y-3">
+            {reflect.map((r, k) => (
+              <li key={r.check}>
+                <label className="flex min-h-11 cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={!!ticks[k]}
+                    onChange={() => setTicks((t) => ({ ...t, [k]: !t[k] }))}
+                    className="mt-1 h-6 w-6 shrink-0 accent-[var(--pri)]"
+                  />
+                  <span>{r.check}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+
+          <label htmlFor="notes" className="mt-5 block font-semibold">
+            Notes for next time (optional)
+          </label>
+          <textarea
+            id="notes"
+            value={notes}
+            maxLength={500}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={3}
+            className="mt-1 w-full rounded-md border-2 border-line bg-bg p-3 text-ink"
+            placeholder="e.g. My hob runs hot, so level 5 was plenty."
+          />
+          <p className="text-right text-xs text-mute">{notes.length} / 500</p>
+
+          {error && (
+            <p role="alert" className="mt-3 rounded-md border-2 border-pri bg-pri/10 p-3 font-semibold">
+              {error}
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            {signedIn ? (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={submit}
+                className="min-h-12 rounded-md bg-pri px-6 font-bold text-onpri shadow-[0_3px_0_var(--ink)] disabled:opacity-60"
+              >
+                {pending ? "Saving…" : "Save to my journal"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setResult("local")}
+                className="min-h-12 rounded-md bg-pri px-6 font-bold text-onpri shadow-[0_3px_0_var(--ink)]"
+              >
+                See what to change
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setStage("cook")}
+              className="min-h-12 rounded-md border-2 border-line px-6 font-bold"
+            >
+              Back to the steps
+            </button>
+          </div>
+          {!signedIn && (
+            <p className="mt-3 text-sm text-mute">
+              You’re cooking as a guest, so this won’t be saved.{" "}
+              <Link href="/signup" className="font-bold text-pri underline">
+                Sign up
+              </Link>{" "}
+              to keep your journal.
+            </p>
+          )}
         </section>
       </main>
     );
   }
 
   const step = steps[i];
+  if (!step) return null;
   const p = step.predict;
   const picked: number | undefined = answers[step.id];
   const answered = picked !== undefined;
@@ -285,7 +453,12 @@ export default function CookFlow({ recipe }: { recipe: Recipe }) {
         <button
           type="button"
           disabled={needsAnswer}
-          onClick={() => (last ? setStage("done") : go(i + 1))}
+          onClick={() => {
+            if (last) {
+              setStage("reflect");
+              window.scrollTo(0, 0);
+            } else go(i + 1);
+          }}
           className="min-h-12 flex-1 rounded-md bg-pri px-5 font-bold text-onpri shadow-[0_3px_0_var(--ink)] disabled:opacity-50"
         >
           {last ? "Finish cooking" : "Next step"}

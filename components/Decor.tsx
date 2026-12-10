@@ -171,3 +171,32 @@ export function Ocean({ id, className = "" }: { id: string; className?: string }
     </div>
   );
 }
+
+export function MiniBoat({ className = "" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 40" className={className}>
+      <path
+        d="M4 28 H44 C42 36 36 38 30 38 H18 C12 38 6 36 4 28 Z"
+        fill="#6b4226"
+        stroke="#2a1608"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <rect x="23" y="6" width="2.5" height="22" fill="#3b2414" />
+      <path
+        d="M26 8 C38 10 40 20 36 26 C32 24 29 24 26 26 Z"
+        fill="#fff3d6"
+        stroke="#2a1608"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M23 12 C14 14 12 22 16 26 C19 24 21 24 23 26 Z"
+        fill="#ffe9bd"
+        stroke="#2a1608"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

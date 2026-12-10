@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Pirata_One, Plus_Jakarta_Sans } from "next/font/google";
-import InlineScript from "@/components/InlineScripts";
+import { Fraunces, Pirata_One, Plus_Jakarta_Sans } from "next/font/google";
+import InlineScript from "@/components/InlineScript";
 import "./globals.css";
 
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 const pirata = Pirata_One({ subsets: ["latin"], weight: "400", variable: "--font-pirata" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en-GB"
       suppressHydrationWarning
-      className={`${pirata.variable} ${jakarta.variable}`}
+      className={`${fraunces.variable} ${pirata.variable} ${jakarta.variable}`}
     >
       <head>
         <InlineScript html={themeScript} />

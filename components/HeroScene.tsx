@@ -147,17 +147,20 @@ function WaveLayer({
   );
 }
 
-function Ship() {
+function Ship({ id, flip }: { id: string; flip: boolean }) {
   return (
-    <svg viewBox="0 0 160 130" className="block h-auto w-full overflow-visible">
+    <svg
+      viewBox="0 0 160 130"
+      className={`block h-auto w-full overflow-visible ${flip ? "[transform:scaleX(-1)]" : ""}`}
+    >
       <defs>
-        <radialGradient id="lantern-glow">
+        <radialGradient id={`${id}-lantern`}>
           <stop offset="0" stopColor="#ffd479" stopOpacity="0.95" />
           <stop offset="0.45" stopColor="#ff9a3c" stopOpacity="0.45" />
           <stop offset="1" stopColor="#ff9a3c" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle className="animate-lantern" cx="146" cy="60" r="22" fill="url(#lantern-glow)" />
+      <circle className="animate-lantern" cx="146" cy="60" r="22" fill={`url(#${id}-lantern)`} />
       <path
         d="M8 80 H152 C146 104 128 118 104 120 H56 C32 118 14 104 8 80 Z"
         fill="#6b4226"
@@ -198,28 +201,37 @@ function Ship() {
   );
 }
 
-export function HeroOcean() {
+export function HeroOcean({
+  id = "hero",
+  ship = "left",
+}: {
+  id?: string;
+  ship?: "left" | "right";
+}) {
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-44 overflow-hidden"
     >
-      <WaveLayer id="hero-back" tile={BACK.tile} className="animate-wave-slow">
+      <WaveLayer id={`${id}-back`} tile={BACK.tile} className="animate-wave-slow">
         <Art layer={BACK} fill="#132a42" rimOpacity={0.45} curlOpacity={0.5} curlScale={0.75} extra={0} />
       </WaveLayer>
 
-      <WaveLayer id="hero-mid" tile={MID.tile} className="animate-wave-medium">
+      <WaveLayer id={`${id}-mid`} tile={MID.tile} className="animate-wave-medium">
         <Art layer={MID} fill="#1a3b5c" rimOpacity={0.9} curlOpacity={0.9} curlScale={1.1} extra={0} foam />
       </WaveLayer>
 
-      <div className="absolute bottom-11 left-[4%] w-32 md:left-[9%] md:w-40">
+      <div
+        className={`absolute bottom-11 w-32 md:w-40 ${ship === "right" ? "right-[4%] md:right-[9%]" : "left-[4%] md:left-[9%]"
+          }`}
+      >
         <div className="animate-ship">
-          <Ship />
+          <Ship id={id} flip={ship === "right"} />
         </div>
       </div>
 
       <div className="animate-wave-rise absolute inset-0">
-        <WaveLayer id="hero-front" tile={FRONT.tile} extra={16}>
+        <WaveLayer id={`${id}-front`} tile={FRONT.tile} extra={16}>
           <Art layer={FRONT} fill="#224b73" rimOpacity={1} curlOpacity={1} curlScale={1} extra={16} glint />
         </WaveLayer>
       </div>
