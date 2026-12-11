@@ -11,9 +11,14 @@ type Hints = "guided" | "solo";
 const DEFAULT_REFLECT = [
   {
     check: "It turned out the way the recipe describes",
-    tip: "Re-read the cues for each step and compare them with what you saw.",
+    tip: "Re-read the steps and compare them with what you saw.",
   },
 ];
+
+const primary =
+  "min-h-12 bg-pri px-6 font-bold text-onpri shadow-[0_3px_0_var(--ink)] disabled:opacity-50";
+const secondary = "min-h-12 border-2 border-line px-6 font-bold";
+const label = "text-xs font-bold uppercase tracking-widest";
 
 function pounds(pence: number) {
   return `£${(pence / 100).toFixed(2)}`;
@@ -42,43 +47,85 @@ function Timer({ seconds }: { seconds: number }) {
     return () => clearInterval(t);
   }, [running]);
 
+  useEffect(() => {
+    if (left === 0) navigator.vibrate?.([300, 150, 300]);
+  }, [left]);
+
   return (
-    <div className="mt-4 flex items-center justify-between gap-3 rounded-md border-2 border-line p-3">
-      <span className="font-display text-3xl">
-        {left === 0 ? "Time’s up. Check it now." : fmt(left)}
-      </span>
-      <button
-        type="button"
-        onClick={() => {
-          if (left === 0) setLeft(seconds);
-          setRunning((r) => !r);
-        }}
-        className="min-h-11 shrink-0 rounded-md border-2 border-line px-4 font-semibold"
-      >
-        {running ? "Pause" : left === 0 ? "Restart" : "Start timer"}
-      </button>
+    <div className="border-2 border-line p-4">
+      <p className={`${label} text-mute`}>Timer</p>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+        <span className="font-display text-5xl tabular-nums">
+          {left === 0 ? "Time’s up" : fmt(left)}
+        </span>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (left === 0) setLeft(seconds);
+              setRunning((r) => !r);
+            }}
+            className="min-h-11 bg-pri px-5 font-bold text-onpri"
+          >
+            {running ? "Pause" : left === 0 ? "Again" : "Start"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRunning(false);
+              setLeft(seconds);
+            }}
+            className="min-h-11 border-2 border-line px-4 font-semibold"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
 
-export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedIn: boolean }) {
+export default function CookFlow({ recipe }: { recipe: Recipe }) {
   const { steps, ingredients, equipment } = recipe.data;
   const reflect = recipe.data.reflect ?? DEFAULT_REFLECT;
+  const kit = equipment.map((e) => (typeof e === "string" ? { name: e, buyUrl: undefined } : e));
+  const hasLinks = ingredients.some((x) => x.buyUrl) || kit.some((k) => k.buyUrl);
 
   const [stage, setStage] = useState<Stage>("prep");
   const [have, setHave] = useState<Record<string, boolean>>({});
   const [i, setI] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
   const [hints, setHints] = useState<Hints>("guided");
   const [peek, setPeek] = useState(false);
   const [ticks, setTicks] = useState<Record<number, boolean>>({});
   const [notes, setNotes] = useState("");
-  const [result, setResult] = useState<null | "saved" | "local">(null);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const total = ingredients.reduce((n, x) => n + x.costPence, 0);
   const allHave = ingredients.every((x) => have[x.id]);
+
+  // Keep the screen awake while cooking.
+  useEffect(() => {
+    if (stage !== "cook") return;
+    let lock: WakeLockSentinel | null = null;
+    const request = async () => {
+      try {
+        lock = (await navigator.wakeLock?.request("screen")) ?? null;
+      } catch {
+        // Not supported or not allowed. Cooking still works.
+      }
+    };
+    request();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") request();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      lock?.release().catch(() => { });
+    };
+  }, [stage]);
 
   function go(next: number) {
     setI(next);
@@ -89,10 +136,9 @@ export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedI
   function restart() {
     setI(0);
     setPeek(false);
-    setAnswers({});
     setTicks({});
     setNotes("");
-    setResult(null);
+    setSaved(false);
     setError(null);
     setStage("cook");
     window.scrollTo(0, 0);
@@ -107,14 +153,14 @@ export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedI
         checks: reflect.map((r, k) => ({ check: r.check, passed: !!ticks[k], tip: r.tip })),
         notes: notes.trim() || undefined,
       });
-      if (res.ok) setResult("saved");
+      if (res.ok) setSaved(true);
       else setError(res.error);
     });
   };
 
   const back = (
-    <Link href={signedIn ? "/dashboard" : "/"} className="inline-flex min-h-11 items-center font-semibold text-pri">
-      ← {signedIn ? "Dashboard" : "Home"}
+    <Link href="/dashboard" className="inline-flex min-h-11 items-center font-semibold text-pri">
+      ← Dashboard
     </Link>
   );
 
@@ -122,48 +168,77 @@ export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedI
     return (
       <main className="mx-auto max-w-2xl px-4 py-6">
         {back}
-        <section className="poster mt-2 p-5 text-center">
-          <p className="font-display text-4xl text-pri">WANTED</p>
+        <section className="poster mt-2 p-5">
+          <p className="font-pirate text-3xl text-pri">WANTED</p>
           <h1 className="mt-1 font-display text-3xl">{recipe.name}</h1>
-          <p className="mt-1 text-mute">Skill to master: {recipe.skill}</p>
-          <ul className="mt-4 flex flex-wrap justify-center gap-2 text-sm font-semibold">
-            <li className="rounded-full border border-line px-3 py-1">{pounds(total)} a portion</li>
-            <li className="rounded-full border border-line px-3 py-1">{recipe.minutes} minutes</li>
-          </ul>
+          <p className="mt-2 text-lg">
+            {pounds(total)} a portion · {recipe.minutes} minutes
+          </p>
         </section>
 
         <section className="poster mt-4 p-5">
-          <h2 className="font-display text-2xl text-sea">Gather your ingredients</h2>
+          <h2 className="font-display text-2xl text-sea">Ingredients</h2>
           <p className="mt-1 text-mute">
             {ingredients.filter((x) => have[x.id]).length} of {ingredients.length} ticked
           </p>
           <ul className="mt-3 space-y-4">
             {ingredients.map((x) => (
-              <li key={x.id}>
-                <label className="flex cursor-pointer gap-3">
-                  <input
-                    type="checkbox"
-                    checked={!!have[x.id]}
-                    onChange={() => setHave((h) => ({ ...h, [x.id]: !h[x.id] }))}
-                    className="mt-1 h-6 w-6 shrink-0 accent-[var(--pri)]"
-                  />
-                  <span>
-                    <span className="block font-semibold">
-                      {x.name}, {x.amount} ({pounds(x.costPence)})
-                    </span>
-                    <span className="block text-sm text-mute">Its job: {x.job}</span>
-                    <span className="block text-sm text-mute">Swap: {x.swap}</span>
-                  </span>
-                </label>
+              <li key={x.id} className="flex items-start gap-3">
+                <input
+                  id={`ing-${x.id}`}
+                  type="checkbox"
+                  checked={!!have[x.id]}
+                  onChange={() => setHave((h) => ({ ...h, [x.id]: !h[x.id] }))}
+                  className="mt-1 h-6 w-6 shrink-0 accent-[var(--pri)]"
+                />
+                <div className="flex-1">
+                  <label htmlFor={`ing-${x.id}`} className="block cursor-pointer text-lg font-semibold">
+                    {x.name}, {x.amount} ({pounds(x.costPence)})
+                  </label>
+                  <p className="text-mute">Or use: {x.swap}</p>
+                </div>
+                {x.buyUrl && (
+                  <a
+                    href={x.buyUrl}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    className="inline-flex min-h-11 shrink-0 items-center border-2 border-line px-3 font-semibold text-pri"
+                  >
+                    Buy ↗
+                  </a>
+                )}
               </li>
             ))}
           </ul>
         </section>
 
         <section className="poster mt-4 p-5">
-          <h2 className="font-display text-2xl text-sea">Kit you need</h2>
-          <p className="mt-1">{equipment.join(", ")}</p>
+          <h2 className="font-display text-2xl text-sea">Kit</h2>
+          <ul className="mt-2 space-y-2">
+            {kit.map((k) => (
+              <li key={k.name} className="flex items-center justify-between gap-3 text-lg">
+                <span>{k.name}</span>
+                {k.buyUrl && (
+                  <a
+                    href={k.buyUrl}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    className="inline-flex min-h-11 items-center border-2 border-line px-3 text-base font-semibold text-pri"
+                  >
+                    Buy ↗
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
+
+        {hasLinks && (
+          <p className="mt-3 text-sm text-mute">
+            Some links are affiliate links. If you buy through them we may earn a small commission, at
+            no extra cost to you.
+          </p>
+        )}
 
         <button
           type="button"
@@ -172,7 +247,7 @@ export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedI
             setStage("cook");
             window.scrollTo(0, 0);
           }}
-          className="mt-6 flex min-h-12 w-full items-center justify-center rounded-md bg-pri px-5 font-bold text-onpri shadow-[0_3px_0_var(--ink)] disabled:opacity-50"
+          className={`${primary} mt-6 flex w-full items-center justify-center`}
         >
           Start cooking
         </button>
@@ -184,20 +259,18 @@ export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedI
   if (stage === "reflect") {
     const missed = reflect.filter((_, k) => !ticks[k]);
 
-    if (result) {
+    if (saved) {
       return (
         <main className="mx-auto max-w-2xl px-4 py-6">
           {back}
           <section className="poster mt-2 p-6">
-            <h1 className="font-display text-4xl text-pri">
-              {result === "saved" ? "Cook saved" : "Here’s what to change"}
-            </h1>
+            <h1 className="font-display text-4xl text-pri">Cook saved</h1>
             {missed.length === 0 ? (
               <p className="mt-3 text-lg">A clean cook. Nothing to fix.</p>
             ) : (
               <ul className="mt-3 space-y-3">
                 {missed.map((m) => (
-                  <li key={m.check} className="rounded-md border-2 border-line p-3">
+                  <li key={m.check} className="border-2 border-line p-3">
                     <p className="font-semibold">{m.check}</p>
                     <p className="mt-1">
                       <span className="font-bold text-pri">Next time: </span>
@@ -208,32 +281,14 @@ export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedI
               </ul>
             )}
             {hints === "guided" && (
-              <p className="mt-4 text-mute">
-                You used Guided mode. Try it again in Solo mode to work towards mastering this skill.
-              </p>
-            )}
-            {result === "local" && (
-              <p className="mt-4">
-                This cook wasn’t saved.{" "}
-                <Link href="/signup" className="font-bold text-pri underline">
-                  Sign up
-                </Link>{" "}
-                to keep your journal and track your progress.
-              </p>
+              <p className="mt-4 text-mute">Try it again with Solo mode to work towards mastering it.</p>
             )}
             <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={restart}
-                className="min-h-12 rounded-md bg-pri px-6 font-bold text-onpri shadow-[0_3px_0_var(--ink)]"
-              >
+              <button type="button" onClick={restart} className={primary}>
                 Cook it again
               </button>
-              <Link
-                href={signedIn ? "/dashboard" : "/"}
-                className="flex min-h-12 items-center rounded-md border-2 border-line px-6 font-bold"
-              >
-                {signedIn ? "Back to dashboard" : "Back to home"}
+              <Link href="/dashboard" className={`${secondary} flex items-center`}>
+                Back to dashboard
               </Link>
             </div>
           </section>
@@ -246,14 +301,12 @@ export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedI
         {back}
         <section className="poster mt-2 p-6">
           <h1 className="font-display text-4xl">How did it turn out?</h1>
-          <p className="mt-2 text-mute">
-            Tick only what really happened. Honest answers are what help you improve.
-          </p>
+          <p className="mt-2 text-mute">Tick only what really happened.</p>
 
           <ul className="mt-4 space-y-3">
             {reflect.map((r, k) => (
               <li key={r.check}>
-                <label className="flex min-h-11 cursor-pointer items-start gap-3">
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 text-lg">
                   <input
                     type="checkbox"
                     checked={!!ticks[k]}
@@ -275,53 +328,24 @@ export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedI
             maxLength={500}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            className="mt-1 w-full rounded-md border-2 border-line bg-bg p-3 text-ink"
+            className="mt-1 w-full border-2 border-line bg-bg p-3 text-ink"
             placeholder="e.g. My hob runs hot, so level 5 was plenty."
           />
-          <p className="text-right text-xs text-mute">{notes.length} / 500</p>
 
           {error && (
-            <p role="alert" className="mt-3 rounded-md border-2 border-pri bg-pri/10 p-3 font-semibold">
+            <p role="alert" className="mt-3 border-2 border-pri bg-pri/10 p-3 font-semibold">
               {error}
             </p>
           )}
 
           <div className="mt-5 flex flex-wrap gap-3">
-            {signedIn ? (
-              <button
-                type="button"
-                disabled={pending}
-                onClick={submit}
-                className="min-h-12 rounded-md bg-pri px-6 font-bold text-onpri shadow-[0_3px_0_var(--ink)] disabled:opacity-60"
-              >
-                {pending ? "Saving…" : "Save to my journal"}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setResult("local")}
-                className="min-h-12 rounded-md bg-pri px-6 font-bold text-onpri shadow-[0_3px_0_var(--ink)]"
-              >
-                See what to change
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setStage("cook")}
-              className="min-h-12 rounded-md border-2 border-line px-6 font-bold"
-            >
+            <button type="button" disabled={pending} onClick={submit} className={primary}>
+              {pending ? "Saving…" : "Save to my journal"}
+            </button>
+            <button type="button" onClick={() => setStage("cook")} className={secondary}>
               Back to the steps
             </button>
           </div>
-          {!signedIn && (
-            <p className="mt-3 text-sm text-mute">
-              You’re cooking as a guest, so this won’t be saved.{" "}
-              <Link href="/signup" className="font-bold text-pri underline">
-                Sign up
-              </Link>{" "}
-              to keep your journal.
-            </p>
-          )}
         </section>
       </main>
     );
@@ -329,139 +353,150 @@ export default function CookFlow({ recipe, signedIn }: { recipe: Recipe; signedI
 
   const step = steps[i];
   if (!step) return null;
-  const p = step.predict;
-  const picked: number | undefined = answers[step.id];
-  const answered = picked !== undefined;
-  const needsAnswer = !!p && !answered;
-  const showCues = hints === "guided" || peek;
+  const tips = hints === "guided" || peek;
   const last = i === steps.length - 1;
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-6">
       {back}
-      <p className="mt-2 text-sm font-semibold text-mute">
-        Step {i + 1} of {steps.length}
-      </p>
-      <div className="mt-1 h-2 rounded bg-line">
-        <div className="h-2 rounded bg-pri" style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
+
+      <div className="mt-2 flex items-center justify-between text-sm font-semibold text-mute">
+        <span>
+          Step {i + 1} of {steps.length}
+        </span>
+        {step.heat && step.heat !== "none" && (
+          <span className="border border-line px-2 py-1">Heat: {step.heat}</span>
+        )}
+      </div>
+      <div className="mt-1 h-2 bg-line">
+        <div className="h-2 bg-pri" style={{ width: `${((i + 1) / steps.length) * 100}%` }} />
       </div>
 
-      <div className="mt-3 flex gap-2" role="group" aria-label="Hint level">
+      <div className="mt-3 flex gap-2" role="group" aria-label="Tips">
         {(["guided", "solo"] as const).map((h) => (
           <button
             key={h}
             type="button"
             aria-pressed={hints === h}
             onClick={() => setHints(h)}
-            className={`min-h-11 flex-1 rounded-md border-2 px-3 font-semibold ${hints === h ? "border-pri text-pri" : "border-line text-mute"
+            className={`min-h-11 flex-1 border-2 px-3 font-semibold ${hints === h ? "border-pri text-pri" : "border-line text-mute"
               }`}
           >
-            {h === "guided" ? "Guided" : "Solo"}
+            {h === "guided" ? "Guided (tips on)" : "Solo (tips off)"}
           </button>
         ))}
       </div>
-      <p className="mt-1 text-sm text-mute">Solo hides the cues until you ask for them.</p>
 
       <h1 className="mt-4 font-display text-4xl">{step.title}</h1>
 
-      {p && (
-        <section className="poster mt-4 p-5">
-          <p className="text-sm font-bold uppercase tracking-widest text-mute">Before you start</p>
-          <h2 className="mt-1 font-display text-2xl">{p.question}</h2>
-          <div className="mt-3 space-y-2">
-            {p.options.map((o, k) => {
-              const right = answered && k === p.correct;
-              const wrongPick = answered && k === picked && k !== p.correct;
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  disabled={answered}
-                  onClick={() => setAnswers((a) => ({ ...a, [step.id]: k }))}
-                  className={`min-h-12 w-full rounded-md border-2 p-3 text-left ${right ? "border-ok bg-okbg text-okink" : wrongPick ? "border-pri" : "border-line"
-                    }`}
-                >
-                  {o.text}
-                </button>
-              );
-            })}
+      <section className="poster mt-4 p-5">
+        <ol className="space-y-3">
+          {step.do.map((d, k) => (
+            <li key={d} className="flex gap-3 text-lg">
+              <span className="grid h-7 w-7 shrink-0 place-items-center bg-pri text-base font-bold text-onpri">
+                {k + 1}
+              </span>
+              <span>{d}</span>
+            </li>
+          ))}
+        </ol>
+        {step.timerSeconds && (
+          <div className="mt-4">
+            <Timer key={step.id} seconds={step.timerSeconds} />
           </div>
-          {picked !== undefined && (
-            <p role="status" className="mt-3 rounded-md bg-bg p-3">
-              {picked === p.correct ? "Correct. " : "Not quite. "}
-              {p.options[picked]?.feedback}
-              {picked !== p.correct && (
-                <>
-                  {" "}
-                  <b>The better answer:</b> {p.options[p.correct]?.feedback}
-                </>
-              )}
-            </p>
-          )}
+        )}
+      </section>
+
+      {step.expect && (
+        <section className="mt-3 border-2 border-ok bg-okbg p-4 text-okink">
+          <p className={label}>You should see</p>
+          <p className="mt-1 text-lg font-semibold">{step.expect}</p>
         </section>
       )}
 
-      {(!p || answered) && (
-        <section className="poster mt-4 p-5">
-          <h2 className="font-display text-2xl text-sea">What to do</h2>
-          <p className="mt-2">{step.action}</p>
-          {step.timeHintSec && <Timer key={step.id} seconds={step.timeHintSec} />}
-
-          {showCues ? (
-            <div className="mt-4 space-y-2">
-              <p>
-                <span className="font-bold text-pri">What to look for: </span>
-                {step.cue}
-              </p>
-              <p>
-                <span className="font-bold text-pri">Why: </span>
-                {step.why}
-              </p>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setPeek(true)}
-              className="mt-4 min-h-11 font-bold text-pri underline"
-            >
-              Stuck? Peek at the cues
-            </button>
+      {tips ? (
+        <>
+          {step.lookFor && step.lookFor.length > 0 && (
+            <section className="mt-3 border-2 border-line p-4">
+              <p className={`${label} text-mute`}>Look for</p>
+              <ul className="mt-2 space-y-3">
+                {step.lookFor.map((l) => (
+                  <li key={l.text}>
+                    <p className="text-lg font-semibold">{l.text}</p>
+                    {l.image && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={l.image} alt={l.text} className="mt-2 h-32 w-full object-cover" />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
 
-          <details className="mt-4 rounded-md border-2 border-line p-3">
-            <summary className="cursor-pointer font-semibold">Something went wrong?</summary>
-            <p className="mt-2">
-              <span className="font-bold">What happens: </span>
-              {step.commonMistake.whatHappens}
-            </p>
-            <p className="mt-1">
-              <span className="font-bold">Fix: </span>
-              {step.commonMistake.fix}
-            </p>
-          </details>
-        </section>
+          {step.lookOut && step.lookOut.length > 0 && (
+            <section className="mt-3 border-2 border-pri p-4">
+              <p className={`${label} text-pri`}>Look out for</p>
+              <ul className="mt-2 space-y-1 text-lg font-semibold">
+                {step.lookOut.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {step.problems?.map((p) => (
+            <section key={p.question} className="mt-3 border-2 border-line bg-card p-4">
+              <p className={`${label} text-pri`}>Not working?</p>
+              <h2 className="mt-1 font-display text-xl">{p.question}</h2>
+              <ol className="mt-3">
+                {p.options.map((o, k) => (
+                  <li key={o.what} className="border-t border-line py-2 first:border-t-0">
+                    <p className="font-semibold">
+                      {k + 1}. {o.what}
+                    </p>
+                    <p className="text-ink/80">→ {o.fix}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+
+          {step.why && (
+            <details className="mt-3 border border-line p-3">
+              <summary className="cursor-pointer font-semibold">Why do this?</summary>
+              <p className="mt-2">{step.why}</p>
+            </details>
+          )}
+        </>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setPeek(true)}
+          className="mt-3 min-h-11 font-bold text-pri underline"
+        >
+          Stuck? Show tips
+        </button>
       )}
 
       <div className="mt-6 flex gap-3">
         <button
           type="button"
           onClick={() => (i === 0 ? setStage("prep") : go(i - 1))}
-          className="min-h-12 flex-1 rounded-md border-2 border-line px-5 font-bold"
+          className={`${secondary} flex-1`}
         >
           Back
         </button>
         <button
           type="button"
-          disabled={needsAnswer}
           onClick={() => {
             if (last) {
               setStage("reflect");
               window.scrollTo(0, 0);
             } else go(i + 1);
           }}
-          className="min-h-12 flex-1 rounded-md bg-pri px-5 font-bold text-onpri shadow-[0_3px_0_var(--ink)] disabled:opacity-50"
+          className={`${primary} flex-[2]`}
         >
-          {last ? "Finish cooking" : "Next step"}
+          {last ? "Done, finish cooking" : "Done, next step"}
         </button>
       </div>
     </main>

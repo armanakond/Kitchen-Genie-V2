@@ -3,7 +3,6 @@ import ThemeToggle from "@/components/ThemeToggle";
 import Reveal from "@/components/Reveal";
 import StepPreview from "@/components/StepPreview";
 import HeroDeck from "@/components/HeroDeck";
-import SnapRoot from "@/components/SnapRoot";
 import SectionDots from "@/components/SectionDots";
 import FaqList from "@/components/FaqList";
 import FloatField from "@/components/FloatField";
@@ -22,56 +21,56 @@ const sections = [
 const steps = [
   {
     n: "1",
-    when: "Before you cook",
-    title: "Learn the why",
-    text: "Each step starts with a question. You guess first, then see why the answer works, so the idea sticks.",
+    when: "Before",
+    title: "Get set",
+    text: "Tick off your ingredients and kit. Missing something? Each one has a swap.",
   },
   {
     n: "2",
-    when: "While you cook",
-    title: "Cook it for real",
-    text: "Follow one step at a time with cues to look, listen and smell for, and timers that keep your hands free.",
+    when: "During",
+    title: "Cook along",
+    text: "One step at a time, with a timer and what to look for. If it goes wrong, the fix is right there.",
   },
   {
     n: "3",
-    when: "After you cook",
-    title: "Reflect and repeat",
-    text: "Check your result honestly, note what to change, and cook it again with fewer hints each time.",
+    when: "After",
+    title: "Check and improve",
+    text: "Say how it went. We save your notes and tell you what to change next time.",
   },
 ];
 
 const skills = [
-  { name: "Dry-pan searing", text: "Judge pan heat by sight and sound.", ready: true },
-  { name: "Boiling and simmering", text: "Know the difference and when it matters.", ready: false },
+  { name: "Dry-pan searing", text: "Know when your pan is hot enough.", ready: true },
+  { name: "Boiling and simmering", text: "Know the difference and when to use each.", ready: false },
   { name: "Knife basics", text: "Safe, steady cuts that make prep quick.", ready: false },
 ];
 
 const perks = [
-  { icon: "💷", title: "Costs upfront", text: "See what a portion costs before you go shopping." },
-  { icon: "🍳", title: "A short kit list", text: "Every recipe lists exactly the equipment you need." },
-  { icon: "🔁", title: "Swaps that make sense", text: "Missing something? See what does the same job." },
+  { n: "01", title: "Costs upfront", text: "See what a portion costs before you shop." },
+  { n: "02", title: "Short kit list", text: "Every recipe lists exactly what you need." },
+  { n: "03", title: "Easy swaps", text: "Missing something? See what you can use instead." },
 ];
 
 const faqs = [
   {
     q: "Do I need any cooking experience?",
-    a: "Nope. Every skill starts from the basics and explains why each step matters. Start in Guided mode, then switch to Solo once you feel confident.",
+    a: "No. Every recipe starts from the basics and tells you what to look for at each step.",
   },
   {
     q: "What do I need to start?",
-    a: "A hob, a pan and a few cupboard staples. Each recipe lists its kit and ingredients up front, with the cost of a portion.",
+    a: "A hob, a pan and a few cupboard staples. Each recipe lists its kit and ingredients first, with the cost of a portion.",
   },
   {
     q: "What if I’m missing an ingredient?",
-    a: "Every ingredient shows what job it does and a swap that does the same job, so you can adapt without guessing.",
+    a: "Every ingredient shows something you can use instead.",
   },
   {
     q: "How do I master a skill?",
-    a: "Cook it three times, with the last one in Solo mode. Most recipes take 10 to 25 minutes.",
+    a: "Cook it 3 times. Make the last one with the tips switched off (Solo mode).",
   },
   {
     q: "Why do I need an account?",
-    a: "Your account keeps your progress, your skills and your cook journal, so every cook builds on the last one.",
+    a: "It saves your progress and your cook journal, so each cook builds on the last one.",
   },
 ];
 
@@ -115,14 +114,13 @@ const SPARKLE_FLOAT = [
   { glyph: "✦", left: "94%", size: 22, delay: -16, dur: 19, drift: 10 },
 ];
 
-const btn = "inline-flex items-center justify-center rounded-md font-bold transition duration-200";
-const screen = "flex min-h-[calc(100svh-4rem)] snap-start items-center";
+const btn = "inline-flex items-center justify-center font-bold transition duration-200";
+const screen = "flex min-h-[calc(100svh-4rem)] scroll-mt-16 items-center";
 const pad = "px-4 md:px-10";
 
 export default function Landing() {
   return (
     <>
-      <SnapRoot />
       <SectionDots sections={sections} />
 
       <header className="sticky top-0 z-50 border-b border-line bg-bg/95 backdrop-blur-md">
@@ -142,7 +140,7 @@ export default function Landing() {
               <a
                 key={href}
                 href={href}
-                className="rounded-md px-3 py-2 transition hover:bg-card hover:text-pri"
+                className="px-3 py-2 transition hover:bg-card hover:text-pri"
               >
                 {label}
               </a>
@@ -152,7 +150,7 @@ export default function Landing() {
             <ThemeToggle />
             <Link
               href="/login"
-              className="hidden min-h-11 items-center rounded-md px-3 font-semibold transition hover:text-pri sm:inline-flex"
+              className="hidden min-h-11 items-center px-3 font-semibold transition hover:text-pri sm:inline-flex"
             >
               Log in
             </Link>
@@ -174,9 +172,8 @@ export default function Landing() {
 
           <div className="relative z-20 mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-40 pt-6 md:px-16 lg:grid-cols-[1.05fr_0.95fr]">
             <Reveal>
-              <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-gold/15 px-4 py-1.5 text-sm font-semibold">
-                <span aria-hidden="true">🍳</span>
-                Built for student kitchens • No fluff, just technique
+              <span className="inline-flex items-center gap-2 border border-gold/50 bg-gold/15 px-3 py-1.5 text-sm font-semibold">
+                Built for student kitchens
               </span>
               <h1 className="mt-5 font-display text-5xl leading-[1.05] md:text-6xl">
                 Learn to cook,{" "}
@@ -185,8 +182,8 @@ export default function Landing() {
                 </span>
               </h1>
               <p className="mt-5 max-w-lg text-lg text-ink/80">
-                Kitchen Genie teaches the why behind every step, with cues to look for, a timer and
-                honest feedback, so you understand what you’re doing and not just what comes next.
+                Simple steps, a timer, and what to look for. If something goes wrong, we show you
+                how to fix it.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
@@ -203,19 +200,13 @@ export default function Landing() {
                 </Link>
               </div>
               <ul className="mt-7 flex flex-wrap gap-2 text-sm font-semibold">
-                {[
-                  ["⏱", "10–25 min recipes"],
-                  ["👀", "Sight, sound and smell cues"],
-                  ["🔥", "No experience needed"],
-                ].map(([icon, label]) => (
-                  <li
-                    key={label}
-                    className="flex items-center gap-2 rounded-full border border-line bg-card/60 px-3 py-1.5 backdrop-blur"
-                  >
-                    <span aria-hidden="true">{icon}</span>
-                    {label}
-                  </li>
-                ))}
+                {["10–25 min recipes", "What to look for at every step", "No experience needed"].map(
+                  (label) => (
+                    <li key={label} className="border border-line bg-card/60 px-3 py-1.5 backdrop-blur">
+                      {label}
+                    </li>
+                  )
+                )}
               </ul>
             </Reveal>
 
@@ -233,7 +224,7 @@ export default function Landing() {
 
           <a
             href="#how"
-            className="absolute bottom-28 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-white/15 bg-[#0b1623]/70 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:border-pri/70 hover:bg-[#0b1623]/85 sm:flex"
+            className="absolute bottom-28 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 border border-white/15 bg-[#0b1623]/70 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:border-pri/70 hover:bg-[#0b1623]/85 sm:flex"
           >
             Scroll to see how it works
             <span aria-hidden="true" className="motion-safe:animate-bounce">↓</span>
@@ -252,23 +243,21 @@ export default function Landing() {
             <div>
               <Reveal from="left">
                 <h2 className="font-display text-4xl text-sea md:text-5xl">How it works</h2>
-                <p className="mt-2 max-w-md text-ink/80">
-                  Three moves, repeated until the skill is yours.
-                </p>
+                <p className="mt-2 max-w-md text-ink/80">Three simple parts.</p>
               </Reveal>
               <ol className="mt-6 space-y-3">
                 {steps.map((s, k) => (
                   <li key={s.n}>
                     <Reveal from="left" delay={150 + k * 150}>
-                      <div className="flex gap-4 rounded-xl border border-line bg-bg p-4 transition hover:-translate-y-0.5 hover:border-pri/60">
+                      <div className="flex gap-4 border-l-4 border-pri bg-bg p-4 transition hover:-translate-y-0.5">
                         <span
                           aria-hidden="true"
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pri font-display text-2xl text-onpri"
+                          className="font-display text-4xl leading-none text-pri"
                         >
                           {s.n}
                         </span>
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-widest text-pri">
+                          <p className="text-xs font-bold uppercase tracking-widest text-mute">
                             {s.when}
                           </p>
                           <h3 className="font-display text-2xl leading-tight">{s.title}</h3>
@@ -291,7 +280,7 @@ export default function Landing() {
             <Reveal>
               <h2 className="font-display text-4xl text-sea md:text-5xl">Islands on your map</h2>
               <p className="mt-2 text-ink/80">
-                Master a skill by cooking it three times, the last one on your own.
+                Cook a skill 3 times to master it. Make the last one on your own.
               </p>
             </Reveal>
             <div className="relative mt-10">
@@ -328,13 +317,9 @@ export default function Landing() {
                         <p className="font-display text-2xl">{s.name}</p>
                         <p className="mt-1 text-ink/80">{s.text}</p>
                         <span
-                          className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold ${s.ready ? "bg-okbg text-okink" : "bg-line/60 text-mute"
+                          className={`mt-3 inline-block px-2 py-1 text-sm font-bold ${s.ready ? "bg-okbg text-okink" : "bg-line/60 text-mute"
                             }`}
                         >
-                          <span
-                            aria-hidden="true"
-                            className={`h-2 w-2 rounded-full ${s.ready ? "bg-ok" : "bg-mute"}`}
-                          />
                           {s.ready ? "Available now" : "Coming soon"}
                         </span>
                       </div>
@@ -358,22 +343,16 @@ export default function Landing() {
                 Made for student kitchens
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-center text-lg text-ink/80">
-                Small budgets, small kitchens and shared hobs. Kitchen Genie is built around them.
+                Small budgets, small kitchens, shared hobs.
               </p>
             </Reveal>
             <ul className="mt-8 grid items-stretch gap-4 md:grid-cols-3">
               {perks.map((p, k) => (
                 <li key={p.title} className="h-full">
                   <Reveal from="zoom" delay={k * 150} className="h-full">
-                    <div className="poster lift flex h-full flex-col p-6">
-                      <span
-                        aria-hidden="true"
-                        className="animate-island grid h-12 w-12 place-items-center rounded-xl border-2 border-gold/60 bg-gold/15 text-2xl"
-                        style={{ animationDelay: `${k * 0.8}s` }}
-                      >
-                        {p.icon}
-                      </span>
-                      <h3 className="mt-4 font-display text-2xl">{p.title}</h3>
+                    <div className="poster lift h-full border-t-4 border-t-pri p-6">
+                      <p className="font-display text-4xl leading-none text-pri">{p.n}</p>
+                      <h3 className="mt-3 font-display text-2xl">{p.title}</h3>
                       <p className="mt-1 text-ink/80">{p.text}</p>
                     </div>
                   </Reveal>
@@ -393,20 +372,18 @@ export default function Landing() {
           >
             <Reveal from="left">
               <h2 className="font-display text-4xl text-sea md:text-5xl">Questions, answered</h2>
-              <p className="mt-3 text-ink/80">
-                The short version of what people ask before they start.
-              </p>
+              <p className="mt-3 text-ink/80">What people ask before they start.</p>
             </Reveal>
             <FaqList faqs={faqs} />
           </div>
         </section>
       </main>
 
-      <div className="flex min-h-[calc(100svh-4rem)] snap-start flex-col">
+      <div className="flex min-h-[calc(100svh-4rem)] flex-col">
         <section
           id="join"
           aria-labelledby="join-title"
-          className="sky relative isolate flex flex-1 items-center overflow-hidden"
+          className="sky relative isolate flex flex-1 scroll-mt-16 items-center overflow-hidden"
         >
           <FloatField items={SPARKLE_FLOAT} className="text-gold" />
           <div className={`relative z-10 mx-auto w-full max-w-2xl pb-32 pt-10 text-center ${pad}`}>
