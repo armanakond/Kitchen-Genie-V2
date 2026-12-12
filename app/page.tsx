@@ -4,6 +4,8 @@ import Reveal from "@/components/Reveal";
 import StepPreview from "@/components/StepPreview";
 import HeroDeck from "@/components/HeroDeck";
 import SectionDots from "@/components/SectionDots";
+import MobileMenu from "@/components/MobileMenu";
+import MobileCta from "@/components/MobileCta";
 import FaqList from "@/components/FaqList";
 import FloatField from "@/components/FloatField";
 import { Compass, Island, MiniBoat, Ocean, PanIcon } from "@/components/Decor";
@@ -115,23 +117,24 @@ const SPARKLE_FLOAT = [
 ];
 
 const btn = "inline-flex items-center justify-center font-bold transition duration-200";
-const screen = "flex min-h-[calc(100svh-4rem)] scroll-mt-16 items-center";
+const screen = "flex scroll-mt-16 items-center py-4 md:min-h-[calc(100svh-4rem)] md:py-0";
 const pad = "px-4 md:px-10";
 
 export default function Landing() {
   return (
     <>
       <SectionDots sections={sections} />
+      <MobileCta />
 
       <header className="sticky top-0 z-50 border-b border-line bg-bg/95 backdrop-blur-md">
         <div
-          className={`mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 ${pad} md:grid md:grid-cols-[1fr_auto_1fr]`}
+          className={`mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 ${pad} lg:grid lg:grid-cols-[1fr_auto_1fr]`}
         >
           <a href="#top" className="flex items-center gap-2 text-pri">
             <PanIcon className="h-7 w-7" />
             <span className="font-pirate text-2xl sm:text-3xl">Kitchen Genie</span>
           </a>
-          <nav aria-label="Page sections" className="hidden items-center gap-1 font-semibold md:flex">
+          <nav aria-label="Page sections" className="hidden items-center gap-1 font-semibold lg:flex">
             {[
               ["#how", "How it works"],
               ["#skills", "Skills"],
@@ -156,10 +159,11 @@ export default function Landing() {
             </Link>
             <Link
               href="/signup"
-              className={`${btn} min-h-11 bg-pri px-5 text-onpri hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_var(--pri)]`}
+              className="hidden min-h-11 items-center justify-center bg-pri px-5 font-bold text-onpri transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_var(--pri)] sm:inline-flex"
             >
               Sign up
             </Link>
+            <MobileMenu sections={sections} />
           </div>
         </div>
       </header>
@@ -170,31 +174,31 @@ export default function Landing() {
           <HeroOcean />
           <HeroFrame />
 
-          <div className="relative z-20 mx-auto grid w-full max-w-6xl items-center gap-12 px-4 pb-40 pt-6 md:px-16 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="relative z-20 mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-40 pt-6 md:gap-12 md:px-16 lg:grid-cols-[1.05fr_0.95fr]">
             <Reveal>
               <span className="inline-flex items-center gap-2 border border-gold/50 bg-gold/15 px-3 py-1.5 text-sm font-semibold">
                 Built for student kitchens
               </span>
-              <h1 className="mt-5 font-display text-5xl leading-[1.05] md:text-6xl">
+              <h1 className="mt-5 font-display text-4xl leading-[1.05] sm:text-5xl md:text-6xl">
                 Learn to cook,{" "}
                 <span className="text-pri underline decoration-gold/70 decoration-4 underline-offset-[10px]">
                   one skill at a time.
                 </span>
               </h1>
-              <p className="mt-5 max-w-lg text-lg text-ink/80">
+              <p className="mt-5 max-w-lg text-base text-ink/80 md:text-lg">
                 Simple steps, a timer, and what to look for. If something goes wrong, we show you
                 how to fix it.
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/signup"
-                  className={`${btn} min-h-12 bg-pri px-6 text-onpri shadow-[0_4px_0_var(--ink)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_var(--ink),0_14px_30px_-8px_var(--pri)]`}
+                  className={`${btn} min-h-12 w-full bg-pri px-6 text-onpri shadow-[0_4px_0_var(--ink)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_var(--ink),0_14px_30px_-8px_var(--pri)] sm:w-auto`}
                 >
                   Sign up
                 </Link>
                 <Link
                   href="/login"
-                  className={`${btn} min-h-12 border-2 border-ink/25 bg-card/50 px-6 backdrop-blur hover:-translate-y-0.5 hover:border-pri hover:bg-card`}
+                  className={`${btn} min-h-12 w-full border-2 border-ink/25 bg-card/50 px-6 backdrop-blur hover:-translate-y-0.5 hover:border-pri hover:bg-card sm:w-auto`}
                 >
                   Log in
                 </Link>
@@ -214,9 +218,9 @@ export default function Landing() {
               <div className="relative">
                 <div
                   aria-hidden="true"
-                  className="deck-glow absolute left-1/2 top-1/2 h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 blur-2xl"
+                  className="deck-glow absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 blur-2xl md:h-[30rem] md:w-[30rem]"
                 />
-                <Compass className="absolute -right-12 -top-16 h-[24rem] w-[24rem] text-sea opacity-90" />
+                <Compass className="absolute -right-8 -top-10 h-64 w-64 text-sea opacity-90 md:-right-12 md:-top-16 md:h-[24rem] md:w-[24rem]" />
                 <HeroDeck />
               </div>
             </Reveal>
@@ -235,14 +239,14 @@ export default function Landing() {
           id="how"
           className={`${screen} relative isolate overflow-hidden border-t border-line bg-card`}
         >
-          <FloatField items={COOKING_FLOAT} />
-          <Compass className="pointer-events-none absolute -left-28 -top-28 h-[30rem] w-[30rem] text-sea opacity-[0.08]" />
+          <FloatField items={COOKING_FLOAT} className="hidden md:block" />
+          <Compass className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 text-sea opacity-[0.08] md:-left-28 md:-top-28 md:h-[30rem] md:w-[30rem]" />
           <div
-            className={`relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 py-12 lg:grid-cols-2 ${pad}`}
+            className={`relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 py-10 md:gap-10 md:py-12 lg:grid-cols-2 ${pad}`}
           >
             <div>
               <Reveal from="left">
-                <h2 className="font-display text-4xl text-sea md:text-5xl">How it works</h2>
+                <h2 className="font-display text-3xl text-sea md:text-5xl">How it works</h2>
                 <p className="mt-2 max-w-md text-ink/80">Three simple parts.</p>
               </Reveal>
               <ol className="mt-6 space-y-3">
@@ -278,12 +282,16 @@ export default function Landing() {
         <section id="skills" className={`${screen} relative isolate overflow-hidden`}>
           <div className={`relative z-10 mx-auto w-full max-w-5xl pb-40 pt-10 ${pad}`}>
             <Reveal>
-              <h2 className="font-display text-4xl text-sea md:text-5xl">Islands on your map</h2>
+              <h2 className="font-display text-3xl text-sea md:text-5xl">Islands on your map</h2>
               <p className="mt-2 text-ink/80">
                 Cook a skill 3 times to master it. Make the last one on your own.
               </p>
             </Reveal>
-            <div className="relative mt-10">
+            <div className="relative mt-8 md:mt-10">
+              <div
+                aria-hidden="true"
+                className="absolute bottom-8 left-8 top-8 border-l-4 border-dotted border-line md:hidden"
+              />
               <div
                 aria-hidden="true"
                 className="sail-track absolute left-[calc((100%-4rem)/6)] right-[calc((100%-4rem)/6)] top-8 hidden h-0 md:block"
@@ -306,14 +314,21 @@ export default function Landing() {
               <ul className="relative grid gap-6 md:grid-cols-3 md:gap-8">
                 {skills.map((s, k) => (
                   <li key={s.name}>
-                    <Reveal from="zoom" delay={k * 150}>
+                    <Reveal
+                      from="zoom"
+                      delay={k * 150}
+                      className="flex items-start gap-4 md:block"
+                    >
                       <div
-                        className="animate-island relative z-10 mx-auto grid h-16 w-24 place-items-center rounded-full bg-bg"
+                        className="animate-island relative z-10 grid h-16 w-16 shrink-0 place-items-center rounded-full bg-bg md:mx-auto md:w-24"
                         style={{ animationDelay: `${k * 0.7}s` }}
                       >
-                        <Island className="h-14 w-20" />
+                        <Island className="h-12 w-14 md:h-14 md:w-20" />
                       </div>
-                      <div className={`poster mt-3 p-5 ${s.ready ? "" : "opacity-90"}`}>
+                      <div
+                        className={`poster min-w-0 flex-1 p-4 md:mt-3 md:p-5 ${s.ready ? "" : "opacity-90"
+                          }`}
+                      >
                         <p className="font-display text-2xl">{s.name}</p>
                         <p className="mt-1 text-ink/80">{s.text}</p>
                         <span
@@ -336,13 +351,13 @@ export default function Landing() {
           id="students"
           className={`${screen} sea-band relative isolate overflow-hidden border-t border-line`}
         >
-          <FloatField items={PANTRY_FLOAT} />
+          <FloatField items={PANTRY_FLOAT} className="hidden md:block" />
           <div className={`relative z-10 mx-auto w-full max-w-5xl py-10 ${pad}`}>
             <Reveal>
-              <h2 className="text-center font-display text-4xl text-sea md:text-5xl">
+              <h2 className="text-center font-display text-3xl text-sea md:text-5xl">
                 Made for student kitchens
               </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-center text-lg text-ink/80">
+              <p className="mx-auto mt-3 max-w-2xl text-center text-base text-ink/80 md:text-lg">
                 Small budgets, small kitchens, shared hobs.
               </p>
             </Reveal>
@@ -350,7 +365,7 @@ export default function Landing() {
               {perks.map((p, k) => (
                 <li key={p.title} className="h-full">
                   <Reveal from="zoom" delay={k * 150} className="h-full">
-                    <div className="poster lift h-full border-t-4 border-t-pri p-6">
+                    <div className="poster lift h-full border-t-4 border-t-pri p-5 md:p-6">
                       <p className="font-display text-4xl leading-none text-pri">{p.n}</p>
                       <h3 className="mt-3 font-display text-2xl">{p.title}</h3>
                       <p className="mt-1 text-ink/80">{p.text}</p>
@@ -366,12 +381,12 @@ export default function Landing() {
           id="faq"
           className={`${screen} relative isolate overflow-hidden border-t border-line bg-card`}
         >
-          <FloatField items={QUESTION_FLOAT} className="text-pri" />
+          <FloatField items={QUESTION_FLOAT} className="hidden text-pri md:block" />
           <div
-            className={`relative z-10 mx-auto grid w-full max-w-5xl items-center gap-10 py-12 md:grid-cols-[1fr_1.5fr] ${pad}`}
+            className={`relative z-10 mx-auto grid w-full max-w-5xl items-center gap-8 py-10 md:gap-10 md:py-12 md:grid-cols-[1fr_1.5fr] ${pad}`}
           >
             <Reveal from="left">
-              <h2 className="font-display text-4xl text-sea md:text-5xl">Questions, answered</h2>
+              <h2 className="font-display text-3xl text-sea md:text-5xl">Questions, answered</h2>
               <p className="mt-3 text-ink/80">What people ask before they start.</p>
             </Reveal>
             <FaqList faqs={faqs} />
@@ -379,27 +394,27 @@ export default function Landing() {
         </section>
       </main>
 
-      <div className="flex min-h-[calc(100svh-4rem)] flex-col">
+      <div className="flex flex-col md:min-h-[calc(100svh-4rem)]">
         <section
           id="join"
           aria-labelledby="join-title"
           className="sky relative isolate flex flex-1 scroll-mt-16 items-center overflow-hidden"
         >
-          <FloatField items={SPARKLE_FLOAT} className="text-gold" />
-          <div className={`relative z-10 mx-auto w-full max-w-2xl pb-32 pt-10 text-center ${pad}`}>
+          <FloatField items={SPARKLE_FLOAT} className="hidden text-gold md:block" />
+          <div className={`relative z-10 mx-auto w-full max-w-2xl pb-36 pt-12 text-center ${pad}`}>
             <Reveal from="zoom">
-              <div className="deck-card p-8 md:p-10">
-                <p className="font-pirate text-5xl text-pri">WANTED</p>
-                <h2 id="join-title" className="mt-1 font-display text-4xl md:text-5xl">
+              <div className="deck-card p-6 md:p-10">
+                <p className="font-pirate text-4xl text-pri md:text-5xl">WANTED</p>
+                <h2 id="join-title" className="mt-1 font-display text-3xl md:text-5xl">
                   Ready to set sail?
                 </h2>
                 <p className="mx-auto mt-3 max-w-md text-ink/80">
                   Create an account to save your progress and your cook journal.
                 </p>
-                <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+                <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
                   <Link
                     href="/signup"
-                    className={`${btn} min-h-12 min-w-40 bg-pri px-6 text-onpri shadow-[0_4px_0_var(--ink)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_var(--ink),0_14px_30px_-8px_var(--pri)]`}
+                    className={`${btn} min-h-12 bg-pri px-6 text-onpri shadow-[0_4px_0_var(--ink)] hover:-translate-y-0.5 hover:shadow-[0_6px_0_var(--ink),0_14px_30px_-8px_var(--pri)] sm:min-w-40`}
                   >
                     Sign up
                   </Link>
@@ -418,7 +433,7 @@ export default function Landing() {
 
         <footer className="border-t border-line bg-card">
           <div
-            className={`mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2 ${pad}`}
+            className={`mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 pb-16 pt-2 md:pb-2 ${pad}`}
           >
             <span className="text-sm text-mute">© Kitchen Genie</span>
             <nav aria-label="Footer" className="flex flex-wrap gap-x-5 text-sm font-semibold">

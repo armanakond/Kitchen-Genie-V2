@@ -26,7 +26,7 @@ export default function SectionDots({ sections }: { sections: Section[] }) {
   return (
     <nav
       aria-label="Jump to section"
-      className="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 border-2 border-line bg-card/95 py-1 backdrop-blur-md md:block"
+      className="fixed right-4 top-1/2 z-40 hidden w-40 -translate-y-1/2 border-2 border-line bg-card/95 py-1 backdrop-blur-md xl:block"
     >
       <ul>
         {sections.map((s) => {
@@ -36,13 +36,14 @@ export default function SectionDots({ sections }: { sections: Section[] }) {
               <a
                 href={`#${s.id}`}
                 aria-current={on ? "true" : undefined}
-                className={`group flex min-h-9 items-center gap-2 px-3 text-sm font-semibold transition ${on ? "text-pri" : "text-mute hover:text-ink"
+                className={`flex min-h-10 items-center gap-3 px-3 text-sm font-semibold transition-colors ${on ? "bg-bg text-pri" : "text-mute hover:bg-bg hover:text-ink"
                   }`}
               >
-                <span className={`block h-2 w-2 ${on ? "bg-pri" : "bg-line group-hover:bg-mute"}`} />
-                <span className={on ? "inline" : "hidden group-hover:inline group-focus-visible:inline"}>
-                  {s.label}
-                </span>
+                <span
+                  aria-hidden="true"
+                  className={`block h-2 w-2 shrink-0 ${on ? "bg-pri" : "bg-line"}`}
+                />
+                <span className="truncate">{s.label}</span>
               </a>
             </li>
           );
