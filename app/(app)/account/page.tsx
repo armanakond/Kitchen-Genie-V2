@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
-import BottomNav from "@/components/BottomNav";
 import { createClient } from "@/lib/supabase/server";
 import { logout } from "@/app/actions/auth";
 
@@ -11,7 +10,7 @@ async function AccountBody() {
   const email = data?.claims?.email;
 
   return (
-    <main className="mx-auto max-w-xl px-4 pb-28 pt-6 md:py-10">
+    <main className="mx-auto max-w-xl px-4 py-6 md:py-10">
       <Link href="/dashboard" className="hidden min-h-11 items-center font-semibold text-pri md:inline-flex">
         ← Dashboard
       </Link>
@@ -44,11 +43,8 @@ async function AccountBody() {
 
 export default function AccountPage() {
   return (
-    <>
-      <Suspense fallback={<main className="px-4 py-6 text-mute">Loading…</main>}>
-        <AccountBody />
-      </Suspense>
-      <BottomNav />
-    </>
+    <Suspense fallback={<main className="px-4 py-6 text-mute">Loading…</main>}>
+      <AccountBody />
+    </Suspense>
   );
 }

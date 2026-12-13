@@ -1,8 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import ThemeToggle from "@/components/ThemeToggle";
-import UserBadge from "@/components/UserBadge";
-import BottomNav from "@/components/BottomNav";
 import { getAttempts } from "@/lib/progress";
 import { MASTERY_COOKS, skillProgress } from "@/lib/mastery";
 
@@ -19,7 +16,7 @@ async function DashboardBody() {
   });
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-28 pt-5 md:py-6">
+    <main className="mx-auto max-w-5xl px-4 py-5 md:py-6">
       <h1 className="font-display text-3xl leading-tight md:text-5xl">
         What’s on the galley menu today?
       </h1>
@@ -123,27 +120,10 @@ async function DashboardBody() {
 
 export default function Page() {
   return (
-    <>
-      <header className="border-b-4 border-double border-line bg-card">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <span className="font-pirate text-2xl text-pri md:text-3xl">Kitchen Genie</span>
-          <div className="flex items-center gap-2">
-            <div className="hidden md:block">
-              <Suspense fallback={null}>
-                <UserBadge />
-              </Suspense>
-            </div>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
-
-      <Suspense
-        fallback={<main className="mx-auto max-w-5xl px-4 py-6 text-mute">Loading your galley…</main>}
-      >
-        <DashboardBody />
-      </Suspense>
-      <BottomNav />
-    </>
+    <Suspense
+      fallback={<main className="mx-auto max-w-5xl px-4 py-6 text-mute">Loading your galley…</main>}
+    >
+      <DashboardBody />
+    </Suspense>
   );
 }
