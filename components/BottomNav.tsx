@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_ITEMS, type NavIcon } from "@/lib/nav";
+import { NAV_ITEMS, isActive, type NavIcon } from "@/lib/nav";
 
 function Icon({ name }: { name: NavIcon }) {
   const props = {
@@ -25,19 +25,19 @@ function Icon({ name }: { name: NavIcon }) {
       </svg>
     );
   }
-  if (name === "cook") {
+  if (name === "recipes") {
     return (
       <svg {...props}>
-        <ellipse cx="11" cy="15" rx="8" ry="5" />
-        <path d="M19 13l3-2" />
-        <path d="M8 8c-1-2 1-3 1-5 2 1 3 3 2 5" />
+        <path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z" />
+        <path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z" />
       </svg>
     );
   }
   return (
     <svg {...props}>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
     </svg>
   );
 }
@@ -48,11 +48,11 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="shrink-0 border-t-2 border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid grid-cols-3">
-        {NAV_ITEMS.map(({ href, label, icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+        {NAV_ITEMS.map(({ href, label, icon, match }) => {
+          const active = isActive(pathname, match);
           return (
             <li key={href}>
               <Link

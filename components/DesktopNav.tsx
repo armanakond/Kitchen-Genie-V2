@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_ITEMS } from "@/lib/nav";
+import { NAV_ITEMS, isActive } from "@/lib/nav";
 
 export default function DesktopNav() {
   const pathname = usePathname() ?? "";
 
   return (
     <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-      {NAV_ITEMS.map(({ href, label }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+      {NAV_ITEMS.map(({ href, label, match }) => {
+        const active = isActive(pathname, match);
         return (
           <Link
             key={href}
