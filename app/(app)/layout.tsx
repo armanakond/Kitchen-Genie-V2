@@ -1,13 +1,24 @@
 import { Suspense } from "react";
-import UserBadge from "@/components/UserBadge";
+import SidebarUser from "@/components/SidebarUser";
+import SideNavData from "@/components/SideNavData";
 import AppShell from "@/components/AppShell";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AppShell
-      userBadge={
+      sideNav={
         <Suspense fallback={null}>
-          <UserBadge />
+          <SideNavData />
+        </Suspense>
+      }
+      sideUser={
+        <Suspense fallback={null}>
+          <SidebarUser variant="side" />
+        </Suspense>
+      }
+      barUser={
+        <Suspense fallback={null}>
+          <SidebarUser variant="bar" />
         </Suspense>
       }
     >

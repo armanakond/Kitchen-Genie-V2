@@ -1,56 +1,54 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import BottomNav from "@/components/BottomNav";
-import DesktopNav from "@/components/DesktopNav";
-import ThemeToggle from "@/components/ThemeToggle";
+import { TabBar } from "@/components/AppNav";
+import { PanIcon } from "@/components/Decor";
 
 export default function AppShell({
-  userBadge,
+  sideNav,
+  sideUser,
+  barUser,
   children,
 }: {
-  userBadge: ReactNode;
-  children: ReactNode;
+  sideNav: React.ReactNode;
+  sideUser: React.ReactNode;
+  barUser: React.ReactNode;
+  children: React.ReactNode;
 }) {
-  const pathname = usePathname() ?? "";
-  const immersive = pathname.startsWith("/cook/");
-
   return (
-    <div className="flex h-dvh flex-col md:block md:h-auto">
+    <div className="flex h-dvh overflow-hidden bg-bg text-ink">
       <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:bg-pri focus:px-4 focus:py-3 focus:font-bold focus:text-onpri"
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-pri focus:px-3 focus:py-2 focus:text-onpri"
       >
         Skip to content
       </a>
 
-      <header
-        className={`z-30 shrink-0 border-b-4 border-double border-line bg-card md:sticky md:top-0 ${immersive ? "hidden md:block" : ""
-          }`}
-      >
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 md:h-16">
-          <Link href="/dashboard" className="font-pirate text-2xl text-pri md:text-3xl">
-            Kitchen Genie
+      {/* Desktop side panel */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-card/60 backdrop-blur-md md:flex">
+        <Link href="/dashboard" className="flex items-center gap-2 px-5 pb-5 pt-5 text-pri">
+          <PanIcon className="h-7 w-7" />
+          <span className="font-pirate text-3xl">Kitchen Genie</span>
+        </Link>
+        <div className="min-h-0 flex-1 overflow-y-auto">{sideNav}</div>
+        <div className="border-t border-line p-4">{sideUser}</div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Phone header */}
+        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-card/70 px-4 backdrop-blur-md md:hidden">
+          <Link href="/dashboard" className="flex items-center gap-2 text-pri">
+            <PanIcon className="h-6 w-6" />
+            <span className="font-pirate text-2xl">Kitchen Genie</span>
           </Link>
-          <DesktopNav />
-          <div className="hidden items-center gap-2 md:flex">
-            {userBadge}
-            <ThemeToggle />
-          </div>
+          {barUser}
+        </header>
+
+        <div id="content" className="min-h-0 flex-1 overflow-y-auto">
+          {children}
         </div>
-      </header>
 
-      <div
-        id="main"
-        tabIndex={-1}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none md:overflow-visible"
-      >
-        {children}
+        {/* Phone tab bar */}
+        <TabBar />
       </div>
-
-      {!immersive && <BottomNav />}
     </div>
   );
 }
