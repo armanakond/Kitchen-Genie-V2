@@ -16,9 +16,11 @@ function dayKey(d: Date) {
 }
 
 export function computePlayer(attempts: Attempts) {
-  const mastered = SKILLS.filter(
-    (skill) => skillProgress(attempts.filter((a) => a.recipes?.skill === skill)).mastered
-  ).length;
+  const skills = SKILLS.map((name) => {
+    const p = skillProgress(attempts.filter((a) => a.recipes?.skill === name));
+    return { name, cooks: p.cooks, mastered: p.mastered };
+  });
+  const mastered = skills.filter((s) => s.mastered).length;
 
   const xp = attempts.length * XP_PER_COOK + mastered * XP_PER_MASTERY;
   const level = Math.floor(xp / XP_PER_LEVEL) + 1;
@@ -34,7 +36,7 @@ export function computePlayer(attempts: Attempts) {
     cur.setDate(cur.getDate() - 1);
   }
 
-  return { xp, level, title, streak, mastered, cooks: attempts.length };
+  return { xp, level, title, streak, mastered, skills, cooks: attempts.length };
 }
 
 export const getPlayer = cache(async () => computePlayer(await getAttempts()));

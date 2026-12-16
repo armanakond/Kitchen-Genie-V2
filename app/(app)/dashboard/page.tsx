@@ -8,13 +8,6 @@ import { getUsername } from "@/lib/profile";
 import { computePlayer, SKILLS } from "@/lib/gamification";
 import { MASTERY_COOKS, skillProgress } from "@/lib/mastery";
 
-const SKILL_ICON: Record<string, string> = {
-  "Dry-pan searing": "🍳",
-  "Boiling and simmering": "🫕",
-  "Knife basics": "🔪",
-};
-const FEATURED_SKILL = "Dry-pan searing"; // the skill tonight's recipe teaches
-
 const bento =
   "relative overflow-hidden rounded-[20px] border border-line/70 bg-card/70 ring-1 ring-inset ring-white/5 backdrop-blur-md";
 const corners = [
@@ -138,64 +131,6 @@ async function DashboardBody() {
     },
     { icon: "🏆", value: `Level ${player.level}`, label: player.title },
   ];
-
-  const skillCards = (
-    <ul className="grid shrink-0 grid-cols-4 gap-3">
-      {rows.map((s) => {
-        const status = s.mastered
-          ? "Mastered"
-          : s.cooks === 0
-            ? "Not started"
-            : `${Math.min(s.cooks, MASTERY_COOKS)} of ${MASTERY_COOKS}`;
-        const steps = ["Cook 1", "Cook 2", "Solo 👑"];
-        return (
-          <li key={s.name} className={`${bento} lift flex items-center gap-3 p-3`}>
-            <span
-              aria-hidden
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-line/70 bg-bg/40 text-xl"
-            >
-              {SKILL_ICON[s.name] ?? "⭐"}
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="truncate font-semibold">{s.name}</h3>
-                {s.name === FEATURED_SKILL && !s.mastered && (
-                  <span className="shrink-0 rounded-full border border-gold/50 bg-gold/15 px-2 py-0.5 text-xs font-bold">
-                    ★ 50 XP
-                  </span>
-                )}
-              </div>
-              <p className="mt-0.5 truncate text-xs text-mute">
-                {status} <span aria-hidden>•</span>{" "}
-                {steps.map((t, i) => (
-                  <span key={t}>
-                    <span className={s.mastered || i < s.cooks ? "font-semibold text-sea" : ""}>{t}</span>
-                    {i < steps.length - 1 && <span aria-hidden> | </span>}
-                  </span>
-                ))}
-              </p>
-            </div>
-          </li>
-        );
-      })}
-
-      {/* Kitchen IQ: placeholder until lessons exist */}
-      <li id="kitchen-iq" className={`${bento} flex items-center gap-3 p-3`}>
-        <span
-          aria-hidden
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-line/70 bg-bg/40 text-xl"
-        >
-          🥣
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold">Kitchen IQ: Heat &amp; Spices</h3>
-          <p className="mt-0.5 truncate text-xs text-mute">
-            0/3 Lessons <span aria-hidden>•</span> Essential knowledge
-          </p>
-        </div>
-      </li>
-    </ul>
-  );
 
   return (
     <>
@@ -430,17 +365,6 @@ async function DashboardBody() {
             </section>
           </div>
         </div>
-
-        {/* Skills & Kitchen IQ */}
-        <section id="skills" className="shrink-0 scroll-mt-4">
-          <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
-            <h2 className="font-display text-xl">Skills &amp; Kitchen IQ</h2>
-            <p className="text-sm text-mute">
-              <span aria-hidden>• </span>Cook a skill {MASTERY_COOKS} times to master it
-            </p>
-          </div>
-          {skillCards}
-        </section>
       </main>
     </>
   );

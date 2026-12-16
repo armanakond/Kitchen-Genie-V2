@@ -5,9 +5,14 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 type Count = { have: number; total: number };
-export type NavCounts = { spices: Count; tools: Count; pans: Count };
+export type NavCounts = {
+  spices: Count;
+  tools: Count;
+  pans: Count;
+  skills: { name: string; badge: string }[];
+};
 
-type Child = { label: string; href: string; badge?: string };
+type Child = { label: string; href?: string; badge?: string };
 type Section = {
   id: string;
   label: string;
@@ -64,8 +69,8 @@ export function SideNav({ counts }: { counts: NavCounts }) {
       icon: "💡",
       match: [],
       children: [
-        { label: "Skills", href: "/dashboard#skills" },
-        { label: "Kitchen IQ", href: "/dashboard#kitchen-iq" },
+        ...counts.skills.map((k) => ({ label: k.name, badge: k.badge })),
+        { label: "Kitchen IQ", badge: "0/3" },
       ],
     },
     { id: "settings", label: "Settings", icon: "⚙️", href: "/settings", match: ["/settings"] },
@@ -135,6 +140,21 @@ export function SideNav({ counts }: { counts: NavCounts }) {
               <div className="min-h-0 overflow-hidden">
                 <ul className="mb-1 ml-6 mt-1 grid gap-0.5 border-l border-line pl-3">
                   {s.children.map((c) => {
+                    const pill = c.badge && (
+                      <span className="rounded-full border border-line px-2 py-0.5 text-xs tabular-nums text-mute">
+                        {c.badge}
+                      </span>
+                    );
+                    if (!c.href) {
+                      return (
+                        <li key={c.label}>
+                          <div className="flex min-h-9 items-center justify-between gap-2 px-3 text-sm font-medium text-ink/75">
+                            {c.label}
+                            {pill}
+                          </div>
+                        </li>
+                      );
+                    }
                     const childOn = childActive(c.href, path, zone);
                     return (
                       <li key={c.href}>
@@ -147,11 +167,7 @@ export function SideNav({ counts }: { counts: NavCounts }) {
                             }`}
                         >
                           {c.label}
-                          {c.badge && (
-                            <span className="rounded-full border border-line px-2 py-0.5 text-xs tabular-nums text-mute">
-                              {c.badge}
-                            </span>
-                          )}
+                          {pill}
                         </Link>
                       </li>
                     );
