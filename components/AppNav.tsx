@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { AnchorIcon, BookIcon, BulbIcon, CrateIcon, GearIcon, HomeIcon } from "@/components/art/NavIcons";
 
 type Count = { have: number; total: number };
 export type NavCounts = {
@@ -16,7 +17,7 @@ type Child = { label: string; href?: string; badge?: string };
 type Section = {
   id: string;
   label: string;
-  icon: string;
+  icon: ComponentType<{ className?: string }>;
   href?: string;
   match: string[];
   children?: Child[];
@@ -41,11 +42,11 @@ export function SideNav({ counts }: { counts: NavCounts }) {
   const zone = useSearchParams().get("zone");
 
   const sections: Section[] = [
-    { id: "home", label: "Home", icon: "🏠", href: "/dashboard", match: ["/dashboard"] },
+    { id: "home", label: "Home", icon: HomeIcon, href: "/dashboard", match: ["/dashboard"] },
     {
       id: "recipes",
       label: "Recipes",
-      icon: "📖",
+      icon: BookIcon,
       match: ["/recipes", "/cook"],
       children: [
         { label: "All recipes", href: "/recipes" },
@@ -55,7 +56,7 @@ export function SideNav({ counts }: { counts: NavCounts }) {
     {
       id: "galley",
       label: "Your Galley",
-      icon: "📦",
+      icon: CrateIcon,
       match: ["/kitchen"],
       children: [
         { label: "Spices", href: "/kitchen?zone=spice_rack", badge: badge(counts.spices) },
@@ -66,14 +67,14 @@ export function SideNav({ counts }: { counts: NavCounts }) {
     {
       id: "skills",
       label: "Skills & Kitchen IQ",
-      icon: "💡",
+      icon: BulbIcon,
       match: [],
       children: [
         ...counts.skills.map((k) => ({ label: k.name, badge: k.badge })),
         { label: "Kitchen IQ", badge: "0/3" },
       ],
     },
-    { id: "settings", label: "Settings", icon: "⚙️", href: "/settings", match: ["/settings"] },
+    { id: "settings", label: "Settings", icon: GearIcon, href: "/settings", match: ["/settings"] },
   ];
 
   // Accordion: only one dropdown open at a time. Opening one closes the others.
@@ -100,17 +101,19 @@ export function SideNav({ counts }: { counts: NavCounts }) {
               aria-current={on ? "page" : undefined}
               className={row}
             >
-              <span aria-hidden className="text-xl">
-                {s.icon}
-              </span>
+              <s.icon className="h-5 w-5 shrink-0" />
               {s.label}
+              {on && <AnchorIcon className="ml-auto h-4 w-4" />}
             </Link>
           );
         }
 
         const isOpen = open === s.id;
         return (
-          <div key={s.id}>
+          <div
+            key={s.id}
+            className={isOpen ? "rounded-[14px] border border-line/70 bg-card/50 p-1" : undefined}
+          >
             <button
               type="button"
               aria-expanded={isOpen}
@@ -118,9 +121,7 @@ export function SideNav({ counts }: { counts: NavCounts }) {
               onClick={() => setOpen(isOpen ? null : s.id)}
               className={row}
             >
-              <span aria-hidden className="text-xl">
-                {s.icon}
-              </span>
+              <s.icon className="h-5 w-5 shrink-0" />
               {s.label}
               <span
                 aria-hidden
@@ -183,10 +184,10 @@ export function SideNav({ counts }: { counts: NavCounts }) {
 }
 
 const TABS = [
-  { href: "/dashboard", label: "Home", icon: "🏠", match: ["/dashboard"] },
-  { href: "/recipes", label: "Recipes", icon: "📖", match: ["/recipes", "/cook"] },
-  { href: "/kitchen", label: "Galley", icon: "📦", match: ["/kitchen"] },
-  { href: "/settings", label: "Settings", icon: "⚙️", match: ["/settings"] },
+  { href: "/dashboard", label: "Home", icon: HomeIcon, match: ["/dashboard"] },
+  { href: "/recipes", label: "Recipes", icon: BookIcon, match: ["/recipes", "/cook"] },
+  { href: "/kitchen", label: "Galley", icon: CrateIcon, match: ["/kitchen"] },
+  { href: "/settings", label: "Settings", icon: GearIcon, match: ["/settings"] },
 ];
 
 export function TabBar() {
@@ -206,9 +207,7 @@ export function TabBar() {
             className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${on ? "text-pri" : "text-mute"
               }`}
           >
-            <span aria-hidden className="text-xl leading-none">
-              {t.icon}
-            </span>
+            <t.icon className="h-6 w-6" />
             {t.label}
           </Link>
         );
