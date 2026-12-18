@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { TabBar } from "@/components/AppNav";
-import { LampLogo } from "@/components/art/Art";
+import BrandMark from "@/components/art/Lamp";
 
 export default function AppShell({
   sideNav,
@@ -24,9 +24,8 @@ export default function AppShell({
 
       {/* Desktop side panel */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-card/60 backdrop-blur-md md:flex">
-        <Link href="/dashboard" className="flex items-center gap-2 px-5 pb-5 pt-5 text-pri">
-          <LampLogo className="h-8 w-8" />
-          <span className="font-pirate text-3xl">Kitchen Genie</span>
+        <Link href="/dashboard" aria-label="Kitchen Genie home" className="block px-5 pb-4 pt-5">
+          <BrandMark />
         </Link>
         <div className="min-h-0 flex-1 overflow-y-auto">{sideNav}</div>
         <div className="border-t border-line p-4">{sideUser}</div>
@@ -35,9 +34,8 @@ export default function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Phone header */}
         <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-card/70 px-4 backdrop-blur-md md:hidden">
-          <Link href="/dashboard" className="flex items-center gap-2 text-pri">
-            <LampLogo className="h-7 w-7" />
-            <span className="font-pirate text-2xl">Kitchen Genie</span>
+          <Link href="/dashboard" aria-label="Kitchen Genie home" className="block">
+            <BrandMark size="sm" />
           </Link>
           {barUser}
         </header>

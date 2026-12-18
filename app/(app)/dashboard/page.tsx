@@ -25,7 +25,8 @@ import {
   WoodenSpoon,
 } from "@/components/art/Art";
 import { XMark } from "@/components/art/Scene";
-import { MapBackdrop, NauticalSea } from "@/components/art/Nautical";
+import { MapBackdrop } from "@/components/art/Nautical";
+import { HeroFrame, HeroOcean } from "@/components/HeroScene";
 import { getAttempts } from "@/lib/progress";
 import { getGalleyZones } from "@/lib/kitchen";
 import { getUsername } from "@/lib/profile";
@@ -206,13 +207,13 @@ async function DashboardBody() {
       </main>
 
       {/* Desktop: fits the screen, no page scroll */}
-      <main className="relative isolate hidden h-full flex-col overflow-hidden md:flex">
+      <main className="hero-world relative isolate hidden h-full flex-col overflow-hidden md:flex">
         {/* Backdrop: glow, treasure-map route, clouds */}
         <MapBackdrop />
         <XMark className="pointer-events-none absolute right-[30%] top-5 -z-10 h-5 w-5 text-pri/70" />
 
         {/* Content block: capped width so the cards stay compact */}
-        <div className="relative z-20 mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-3 p-5 pb-44">
+        <div className="relative z-20 mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col gap-3 px-14 pb-40 pt-9">
           {/* Greeting + stat tiles */}
           <header className="flex shrink-0 flex-wrap items-start justify-between gap-x-6 gap-y-3">
             <div className="min-w-0">
@@ -395,7 +396,9 @@ async function DashboardBody() {
 
         </div>
 
-        <NauticalSea />
+        {/* Same sea, ship and map frame as the landing page hero */}
+        <HeroOcean id="dash" />
+        <HeroFrame />
       </main>
     </>
   );

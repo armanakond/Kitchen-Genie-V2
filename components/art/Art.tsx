@@ -158,6 +158,66 @@ export const Garlic = ({ className }: P) => (
   </Svg>
 );
 
+/* ---------- ingredients ---------- */
+
+export const Tomato = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M24 12c-9-3-18 3-18 14 0 9 8 16 18 16s18-7 18-16c0-11-9-17-18-14z" fill={C.red} />
+    <path d="M24 12l-6 4 4-.5 2 3.5 2-3.5 4 .5z" fill={C.green} />
+    <path d="M24 12V6" />
+    <path d="M12 26c1-4 3-7 6-8" stroke="#fff" strokeWidth="2" opacity=".5" />
+  </Svg>
+);
+
+export const Carrot = ({ className }: P) => (
+  <Svg className={className}>
+    <g transform="rotate(35 24 24)">
+      <path d="M24 13c5 0 7 6 6 14-1 8-4 15-6 19-2-4-5-11-6-19-1-8 1-14 6-14z" fill="#f08a24" />
+      <path d="M20 23h5M21 31h4" strokeWidth="2" />
+      <path d="M24 13c-1-4-4-7-8-7 0 4 3 6 8 7zM24 13c1-4 4-7 8-7 0 4-3 6-8 7z" fill={C.green} />
+    </g>
+  </Svg>
+);
+
+export const Lemon = ({ className }: P) => (
+  <Svg className={className}>
+    <g transform="rotate(-25 24 24)">
+      <path d="M5 24c0-8 8-14 19-14s19 6 19 14-8 14-19 14S5 32 5 24z" fill="#f6d44b" />
+      <path d="M5 24H2M43 24h3" />
+    </g>
+    <path d="M15 21c2-3 5-4 8-4" stroke="#fff" strokeWidth="2" opacity=".6" />
+  </Svg>
+);
+
+export const Mushroom = ({ className }: P) => (
+  <Svg className={className}>
+    <path d="M18 26h12l-1 13a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z" fill={C.cream} />
+    <path d="M5 27a19 16 0 0 1 38 0z" fill="#d6402a" />
+    <circle cx="16" cy="21" r="2.4" fill={C.cream} stroke="none" />
+    <circle cx="26" cy="15.5" r="3" fill={C.cream} stroke="none" />
+    <circle cx="34" cy="22" r="2.2" fill={C.cream} stroke="none" />
+  </Svg>
+);
+
+export const Coin = ({ className }: P) => (
+  <Svg className={className}>
+    <circle cx="24" cy="24" r="17" fill={C.gold} />
+    <circle cx="24" cy="24" r="12" strokeWidth="1.6" />
+    <text
+      x="24"
+      y="31"
+      textAnchor="middle"
+      fontSize="19"
+      fontWeight="700"
+      fill={C.ink}
+      stroke="none"
+      style={{ fontFamily: "Georgia, serif" }}
+    >
+      £
+    </text>
+  </Svg>
+);
+
 /* ---------- tools ---------- */
 
 export const Knife = ({ className }: P) => (
