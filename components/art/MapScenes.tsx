@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import Reveal from "@/components/Reveal";
 import { GoldDivider } from "@/components/art/Luxe";
+import { KnifeLine, LockLine, PanLine, PotLine } from "@/components/art/SkillIcons";
 
 type P = { className?: string };
 const v = (o: Record<string, string | number>) => o as unknown as CSSProperties;
