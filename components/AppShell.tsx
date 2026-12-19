@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { TabBar } from "@/components/AppNav";
 import BrandMark from "@/components/art/Lamp";
@@ -44,8 +45,17 @@ export default function AppShell({
           {children}
         </div>
 
-        {/* Phone tab bar */}
-        <TabBar />
+        {/* Phone tab bar. It reads the URL, so it has to sit inside Suspense. */}
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="h-14 shrink-0 border-t border-line bg-card/85 pb-[env(safe-area-inset-bottom)] md:hidden"
+            />
+          }
+        >
+          <TabBar />
+        </Suspense>
       </div>
     </div>
   );
