@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { CompassRoseBig } from "@/components/art/Nautical";
 import { FlowLines, MapGrid } from "@/components/art/MapScenes";
 
 type P = { className?: string };
@@ -8,16 +7,6 @@ const v = (o: Record<string, string | number>) => o as unknown as CSSProperties;
 /* ------------------------------------------------------------------ */
 /* For students                                                        */
 /* ------------------------------------------------------------------ */
-
-function WaveDoodle({ className }: P) {
-  return (
-    <svg viewBox="0 0 140 110" className={className} aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 100C22 70 56 46 92 56c22 6 24 34 4 36-14 1-20-16-8-22" strokeWidth="3" />
-      <path d="M4 100c20 8 60 10 132-2" strokeWidth="2" opacity=".6" />
-      <path d="M30 86c10-8 22-12 34-12M60 98c14-6 30-8 46-6" strokeWidth="1.600" opacity=".6" />
-    </svg>
-  );
-}
 
 const ORBS = [
   { x: "14%", y: "30%", s: 190, t: 9, d: 0, live: true },
@@ -40,8 +29,6 @@ export function StudentsBackdrop() {
       <FlowLines className="absolute -bottom-10 -left-8 h-[22rem] w-[36rem] -scale-y-100 text-sea/40" seed={7} dashed />
       <FlowLines className="absolute -bottom-10 -right-8 h-[22rem] w-[36rem] -scale-100 text-sea/40" seed={9} dashed />
 
-      <CompassRoseBig className="absolute left-[60%] top-[1%] hidden h-60 w-60 text-sea/55 md:block" />
-
       {/* glowing orbs */}
       {ORBS.map((o, i) => (
         <span
@@ -59,10 +46,6 @@ export function StudentsBackdrop() {
           })}
         />
       ))}
-
-      <WaveDoodle className="absolute -left-2 bottom-[6%] hidden h-36 w-44 text-sea/50 md:block" />
-      <WaveDoodle className="absolute bottom-[8%] right-[2%] hidden h-24 w-28 -scale-x-100 text-sea/45 md:block" />
-      <WaveDoodle className="absolute right-[4%] top-[18%] hidden h-20 w-24 text-sea/40 md:block" />
     </div>
   );
 }

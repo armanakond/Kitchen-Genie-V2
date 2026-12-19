@@ -1018,14 +1018,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --cloud: rgb(170 200 235 / 0.1);
+    --cloud: rgb(190 215 240 / 0.2);
     --beam: rgb(255 200 110 / 0.13);
     --star: #fff1c9;
   }
 }
 
 :root[data-theme="dark"] {
-  --cloud: rgb(170 200 235 / 0.1);
+  --cloud: rgb(190 215 240 / 0.2);
   --beam: rgb(255 200 110 / 0.13);
   --star: #fff1c9;
 }
@@ -1035,6 +1035,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .lx-leap {
+    opacity: 0;
+    animation: lx-leap var(--t, 13s) linear var(--d, 0s) infinite;
+  }
+
   .lx-cloud {
     animation: lx-cloud var(--t, 120s) linear var(--d, 0s) infinite;
   }
@@ -1395,5 +1400,34 @@
 
   50% {
     opacity: 1;
+  }
+}
+
+/* a fish leaps out of the water and dives back in, then waits */
+@keyframes lx-leap {
+  0% {
+    transform: translate(0, 34px) rotate(-58deg);
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+
+  2% {
+    opacity: 1;
+  }
+
+  9% {
+    transform: translate(calc(var(--dx, 100px) * 0.5), calc(var(--h, 90px) * -1)) rotate(0deg);
+    animation-timing-function: ease-in;
+  }
+
+  16% {
+    transform: translate(var(--dx, 100px), 34px) rotate(58deg);
+    opacity: 1;
+  }
+
+  17%,
+  100% {
+    transform: translate(var(--dx, 100px), 34px) rotate(58deg);
+    opacity: 0;
   }
 }
